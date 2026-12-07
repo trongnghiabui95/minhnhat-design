@@ -45,7 +45,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
           >
             <figure className="mx-auto max-w-3xl text-center">
               {t.rating && (
-                <div role="img" className="flex justify-center gap-1 text-walnut" aria-label={`${t.rating} trên 5 sao`}>
+                <div role="img" className="flex justify-center gap-1 text-walnut-ink" aria-label={`${t.rating} trên 5 sao`}>
                   {Array.from({ length: 5 }, (_, s) => (
                     <Star key={s} className={cn("size-4", s < t.rating! ? "fill-current" : "opacity-30")} strokeWidth={1} aria-hidden />
                   ))}

@@ -78,7 +78,7 @@ export function Estimator({
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 {HOUSE_TYPES.map(({ key, icon: Icon }) => (
                   <button key={key} type="button" aria-pressed={house === key} onClick={() => setHouse(key)} className={choice(house === key)}>
-                    <Icon className="size-6 text-walnut" strokeWidth={1.25} aria-hidden />
+                    <Icon className="size-6 text-walnut-ink" strokeWidth={1.25} aria-hidden />
                     {key}
                     {house === key && <Check className="ml-auto size-4" aria-hidden />}
                   </button>

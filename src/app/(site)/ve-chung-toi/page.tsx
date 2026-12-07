@@ -94,7 +94,7 @@ export default function AboutPage() {
           <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {defaultProcess.map((s, i) => (
               <li key={s.title}>
-                <span className="font-heading text-sm text-walnut">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-heading text-sm text-walnut-ink">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="mt-2 font-heading text-sm font-medium tracking-brand-tight uppercase">{s.title}</h3>
                 <p className="mt-2 text-sm text-ink-muted">{s.description}</p>
               </li>

@@ -141,7 +141,7 @@ export default async function ProjectDetailPage({ params }: Props) {
             <ul className="mt-6 flex flex-wrap gap-2">
               {styles.map((s) => (
                 <li key={s.slug}>
-                  <Link href={`/phong-cach/${s.slug}`} className="inline-flex h-8 items-center rounded-full border border-walnut/40 px-3 font-heading text-[0.6875rem] tracking-brand-tight text-walnut uppercase hover:bg-walnut hover:text-cream">
+                  <Link href={`/phong-cach/${s.slug}`} className="inline-flex h-8 items-center rounded-full border border-walnut/40 px-3 font-heading text-[0.6875rem] tracking-brand-tight text-walnut-ink uppercase hover:bg-walnut hover:text-cream">
                     {s.name}
                   </Link>
                 </li>

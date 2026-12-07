@@ -55,7 +55,7 @@ export function LeadForm({
   if (done) {
     return (
       <div role="status" className="flex flex-col items-start gap-3 border border-line bg-white p-6">
-        <CheckCircle2 className="size-8 text-walnut" strokeWidth={1} aria-hidden />
+        <CheckCircle2 className="size-8 text-walnut-ink" strokeWidth={1} aria-hidden />
         <p className="font-heading text-xl font-light text-ink">Cảm ơn anh/chị! Yêu cầu đã được gửi.</p>
         <p className="text-ink-muted">
           Kiến trúc sư MINHAT Design sẽ liên hệ trong giờ làm việc. Cần gấp, gọi{" "}

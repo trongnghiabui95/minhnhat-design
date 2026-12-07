@@ -21,6 +21,8 @@
   --color-ink: #1f1d1b;
   --color-ink-muted: #5e5852;
   --color-walnut: #8a6a4c;
+  /* Chữ màu gỗ: đậm hơn để đạt tương phản WCAG AA trên nền kem (≥ 4,8:1) */
+  --color-walnut-ink: #7a5c40;
   --color-line: #ddd8d1;
 
   /* Font (biến do next/font gán ở layout) */

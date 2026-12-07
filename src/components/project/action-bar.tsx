@@ -61,7 +61,7 @@ export function ActionBar({
     <>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-cream/95 backdrop-blur lg:sticky lg:top-24 lg:bottom-auto lg:border-0 lg:bg-transparent lg:backdrop-blur-none">
         <div className="container-site flex items-center gap-2 py-2.5 lg:flex-col lg:items-stretch lg:px-0 lg:py-0">
-          <button type="button" onClick={like.toggle} aria-pressed={like.liked} className={cn(btn, "shrink-0")} aria-label={like.liked ? "Bỏ thích" : "Thích dự án"}>
+          <button type="button" onClick={like.toggle} aria-pressed={like.liked} className={cn(btn, "shrink-0")} aria-label={`${like.liked ? "Bỏ thích" : "Thích dự án"}, ${like.count} lượt thích`}>
             <Heart className={cn("size-[18px]", like.liked && "fill-[#c2410c] text-[#c2410c]")} strokeWidth={1.5} aria-hidden />
             <span className="tabular-nums">{like.count}</span>
           </button>

@@ -60,7 +60,7 @@ function FeaturedToggle({ row }: { row: AdminProjectRow }) {
       }
       className="inline-flex size-8 items-center justify-center rounded-md hover:bg-secondary"
     >
-      <Star className={cn("size-4", on ? "fill-walnut text-walnut" : "text-ink-muted")} strokeWidth={1.5} />
+      <Star className={cn("size-4", on ? "fill-walnut text-walnut-ink" : "text-ink-muted")} strokeWidth={1.5} />
     </button>
   );
 }

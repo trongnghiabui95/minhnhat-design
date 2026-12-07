@@ -27,7 +27,7 @@ export function HotspotImage({ image, watermark }: { image: DetailImage; waterma
               <p className="font-medium text-ink">{h.label}</p>
               {h.description && <p className="mt-1.5 text-sm text-ink-muted">{h.description}</p>}
               {h.product_url && /^https?:\/\//.test(h.product_url) && (
-                <a href={h.product_url} target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-flex items-center gap-1 text-sm text-walnut underline underline-offset-4">
+                <a href={h.product_url} target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-flex items-center gap-1 text-sm text-walnut-ink underline underline-offset-4">
                   Xem sản phẩm <ExternalLink className="size-3.5" aria-hidden />
                 </a>
               )}

@@ -53,7 +53,7 @@ export default async function PrivacyPage() {
         {sections.map(([title, items]) => (
           <section key={title} className="mt-10">
             <h2 className="font-heading text-h3 font-normal">{title}</h2>
-            <ul className="mt-4 grid list-disc gap-2 pl-5 leading-relaxed text-ink marker:text-walnut">
+            <ul className="mt-4 grid list-disc gap-2 pl-5 leading-relaxed text-ink marker:text-walnut-ink">
               {items.map((it) => (
                 <li key={it}>{it}</li>
               ))}

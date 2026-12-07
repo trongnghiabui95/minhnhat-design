@@ -252,7 +252,7 @@ export function SettingsForms({
         <Section id="quy-trinh" title="Quy trình làm việc" settingKey="process_steps" getValue={() => steps}>
           {steps.map((st, i) => (
             <div key={i} className="grid gap-2 rounded-md border border-line p-3 sm:grid-cols-[2rem_12rem_1fr_auto] sm:items-start">
-              <span className="pt-2 text-sm text-walnut tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+              <span className="pt-2 text-sm text-walnut-ink tabular-nums">{String(i + 1).padStart(2, "0")}</span>
               <input aria-label={`Tên bước ${i + 1}`} value={st.title} onChange={(e) => setSteps(steps.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} className={inputClass} />
               <textarea aria-label={`Mô tả bước ${i + 1}`} rows={2} value={st.description} onChange={(e) => setSteps(steps.map((x, j) => (j === i ? { ...x, description: e.target.value } : x)))} className={cn(inputClass, "h-auto py-2")} />
               <button type="button" aria-label="Xoá bước" onClick={() => setSteps(steps.filter((_, j) => j !== i))} className="inline-flex size-10 items-center justify-center rounded-md border border-input text-ink-muted hover:text-destructive">

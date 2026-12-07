@@ -171,13 +171,13 @@ export function CommentsManager({
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                   <span className="font-medium text-ink">{c.author_name}</span>
                   {c.is_admin_reply && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-walnut/15 px-2 py-0.5 text-xs text-walnut">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-walnut/15 px-2 py-0.5 text-xs text-walnut-ink">
                       <BadgeCheck className="size-3.5" /> Kiến trúc sư
                     </span>
                   )}
                   {c.author_email && <span className="text-xs text-ink-muted">{c.author_email}</span>}
                   {c.rating && (
-                    <span className="inline-flex items-center gap-0.5 text-xs text-walnut" aria-label={`${c.rating} sao`}>
+                    <span className="inline-flex items-center gap-0.5 text-xs text-walnut-ink" aria-label={`${c.rating} sao`}>
                       {c.rating} <Star className="size-3 fill-current" />
                     </span>
                   )}

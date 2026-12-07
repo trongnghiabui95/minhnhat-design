@@ -91,6 +91,8 @@ export async function processAndUpload(
       initialQuality: w >= 2560 ? 0.78 : 0.8,
       maxSizeMB: w === 480 ? 0.15 : w === 1280 ? 0.6 : 1.8,
       useWebWorker: true,
+      // Tự phục vụ thư viện cho web worker (không tải từ CDN bên ngoài; hợp với CSP)
+      libURL: "/vendor/browser-image-compression-2.0.2.js",
       alwaysKeepResolution: true,
     });
     tick("compress");
