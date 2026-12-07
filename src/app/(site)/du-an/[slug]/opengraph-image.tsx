@@ -19,7 +19,7 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#2B2520", fontFamily: "Montserrat" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#1C1815", fontFamily: "Montserrat" }}>
         {bg && (
           <img src={bg} alt="" width={OG_SIZE.width} height={OG_SIZE.height} style={{ position: "absolute", top: 0, left: 0, width: OG_SIZE.width, height: OG_SIZE.height, objectFit: "cover" }} />
         )}

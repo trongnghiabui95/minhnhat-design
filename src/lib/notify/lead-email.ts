@@ -28,12 +28,12 @@ export async function sendLeadEmail(
     ["Nguồn", lead.source],
   ];
   const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#1F1D1B">
-<h2 style="font-weight:normal;color:#3D342E">Khách mới đăng ký tư vấn</h2>
+<h2 style="font-weight:normal;color:#2A2420">Khách mới đăng ký tư vấn</h2>
 <table cellpadding="6" style="border-collapse:collapse">${rows
     .filter(([, v]) => v)
     .map(([k, v]) => `<tr><td style="color:#5E5852">${esc(k)}</td><td><b>${esc(String(v))}</b></td></tr>`)
     .join("")}</table>
-<p><a href="${esc(adminUrl)}" style="display:inline-block;background:#3D342E;color:#F6F4F0;padding:10px 16px;text-decoration:none">Mở trong trang quản trị</a>
+<p><a href="${esc(adminUrl)}" style="display:inline-block;background:#2A2420;color:#F6F4F0;padding:10px 16px;text-decoration:none">Mở trong trang quản trị</a>
 &nbsp; <a href="tel:${esc(lead.phone)}">Gọi ${esc(lead.phone)}</a></p>
 <p style="color:#5E5852;font-size:12px">Email tự động từ website MINHAT Design.</p></div>`;
   try {
