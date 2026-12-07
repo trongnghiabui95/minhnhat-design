@@ -1,0 +1,33 @@
+# Supabase gói Free tự tạm dừng dự án sau 1 tuần không hoạt động.
+# Workflow này gọi một truy vấn nhẹ (đọc 1 dòng site_settings công khai) mỗi ngày.
+# Cần 2 secret trong GitHub repo (Settings → Secrets and variables → Actions):
+#   SUPABASE_URL, SUPABASE_ANON_KEY
+name: Giữ Supabase hoạt động
+
+on:
+  schedule:
+    - cron: "17 1 * * *" # 08:17 giờ Việt Nam mỗi ngày
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Truy vấn nhẹ vào Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Chưa cấu hình secret SUPABASE_URL / SUPABASE_ANON_KEY — bỏ qua."
+            exit 0
+          fi
+          status=$(curl -sS -o /dev/null -w "%{http_code}" \
+            "$SUPABASE_URL/rest/v1/site_settings?select=key&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          echo "HTTP $status"
+          test "$status" = "200"

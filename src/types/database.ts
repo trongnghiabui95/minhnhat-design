@@ -1,0 +1,197 @@
+/**
+ * Kiểu dữ liệu Supabase, viết tay theo supabase/migrations.
+ * Khi đã có project Supabase, có thể sinh lại tự động:
+ *   npx supabase gen types typescript --project-id <id> > src/types/database.ts
+ */
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type UserRole = "admin" | "editor";
+export type CategoryType = "style" | "space" | "building";
+export type ProjectStatus = "draft" | "published" | "archived";
+export type ImageKind = "gallery" | "before" | "after" | "floorplan";
+export type CommentStatus = "pending" | "approved" | "spam";
+export type LeadStatus = "new" | "contacted" | "quoted" | "won" | "lost";
+export type SyncJobStatus = "pending" | "processing" | "done" | "failed";
+
+type Table<Row, Required extends keyof Row = never> = {
+  Row: Row;
+  Insert: Partial<Row> & Pick<Row, Required>;
+  Update: Partial<Row>;
+  Relationships: [];
+};
+
+export interface Profile {
+  id: string;
+  full_name: string | null;
+  role: UserRole;
+  avatar_url: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  type: CategoryType;
+  description: string | null;
+  image_url: string | null;
+  sort_order: number;
+  created_at: string;
+}
+
+export interface Project {
+  id: string;
+  title: string;
+  slug: string;
+  summary: string | null;
+  content_json: Json | null;
+  cover_image_id: string | null;
+  location: string | null;
+  area_m2: number | null;
+  budget_range: string | null;
+  year: number | null;
+  building_type: string | null;
+  client_brief: string | null;
+  solution: string | null;
+  materials: string[];
+  color_palette: string[];
+  video_url: string | null;
+  tour360_url: string | null;
+  status: ProjectStatus;
+  is_featured: boolean;
+  published_at: string | null;
+  view_count: number;
+  like_count: number;
+  seo_title: string | null;
+  seo_description: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProjectCategory {
+  project_id: string;
+  category_id: string;
+}
+
+export interface ProjectImage {
+  id: string;
+  project_id: string;
+  storage_path: string;
+  alt: string | null;
+  caption: string | null;
+  width: number | null;
+  height: number | null;
+  blurhash: string | null;
+  sort_order: number;
+  kind: ImageKind;
+  created_at: string;
+}
+
+export interface ImageHotspot {
+  id: string;
+  image_id: string;
+  x_percent: number;
+  y_percent: number;
+  label: string;
+  description: string | null;
+  product_url: string | null;
+  created_at: string;
+}
+
+export interface Comment {
+  id: string;
+  project_id: string;
+  parent_id: string | null;
+  author_name: string;
+  author_email: string | null;
+  content: string;
+  rating: number | null;
+  status: CommentStatus;
+  is_admin_reply: boolean;
+  created_at: string;
+}
+
+export interface Lead {
+  id: string;
+  full_name: string;
+  phone: string;
+  email: string | null;
+  message: string | null;
+  project_id: string | null;
+  ideabook_json: Json | null;
+  budget_range: string | null;
+  area_m2: number | null;
+  source: string | null;
+  status: LeadStatus;
+  note: string | null;
+  consent: boolean;
+  notified_email: boolean;
+  notified_telegram: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SiteSetting {
+  key: string;
+  value_json: Json;
+  is_public: boolean;
+  updated_at: string;
+}
+
+export interface ActivityLog {
+  id: number;
+  user_id: string | null;
+  action: string;
+  entity: string;
+  entity_id: string | null;
+  created_at: string;
+}
+
+export interface SyncJob {
+  id: number;
+  type: string;
+  payload: Json;
+  status: SyncJobStatus;
+  attempts: number;
+  last_error: string | null;
+  run_after: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Database {
+  public: {
+    Tables: {
+      profiles: Table<Profile, "id">;
+      categories: Table<Category, "name" | "slug" | "type">;
+      projects: Table<Project, "title" | "slug">;
+      project_categories: Table<ProjectCategory, "project_id" | "category_id">;
+      project_images: Table<ProjectImage, "project_id" | "storage_path">;
+      image_hotspots: Table<ImageHotspot, "image_id" | "x_percent" | "y_percent" | "label">;
+      comments: Table<Comment, "project_id" | "author_name" | "content">;
+      leads: Table<Lead, "full_name" | "phone">;
+      site_settings: Table<SiteSetting, "key" | "value_json">;
+      activity_logs: Table<ActivityLog, "action" | "entity">;
+      sync_jobs: Table<SyncJob, "type">;
+    };
+    Views: Record<never, never>;
+    Functions: {
+      current_user_role: { Args: Record<never, never>; Returns: UserRole | null };
+      is_staff: { Args: Record<never, never>; Returns: boolean };
+      is_admin: { Args: Record<never, never>; Returns: boolean };
+    };
+    Enums: {
+      user_role: UserRole;
+      category_type: CategoryType;
+      project_status: ProjectStatus;
+      image_kind: ImageKind;
+      comment_status: CommentStatus;
+      lead_status: LeadStatus;
+      sync_job_status: SyncJobStatus;
+    };
+    CompositeTypes: Record<never, never>;
+  };
+}

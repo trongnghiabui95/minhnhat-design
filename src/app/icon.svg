@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs><mask id="notch"><rect x="0" y="0" width="320" height="320" fill="#fff"/><rect x="246" y="144" width="17" height="14" fill="#000"/></mask></defs>
+  <rect width="64" height="64" rx="6" fill="#3D342E"/>
+  <g fill="#C8C7C3" transform="translate(14.5 14) scale(0.1458)"><g transform="translate(-38 -30)"><g mask="url(#notch)"><polygon points="38,30 70,30 160,104 250,30 278,30 278,52 160,140 38,52"/><rect x="250" y="30" width="28" height="248"/><polygon points="38,66 278,250 278,278 244,278 38,104"/><rect x="38" y="88" width="28" height="190"/></g></g></g>
+</svg>

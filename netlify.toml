@@ -1,0 +1,9 @@
+# Netlify gói Free. Plugin Next.js (OpenNext) được Netlify tự cài khi phát hiện Next.js.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Không gửi dữ liệu thống kê của Next.js
+  NEXT_TELEMETRY_DISABLED = "1"
