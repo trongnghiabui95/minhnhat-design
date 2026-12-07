@@ -57,14 +57,17 @@ export interface ProcessedUpload {
 
 /**
  * Nén ảnh thành 3 bản WebP (cạnh dài 480 / 1280 / 2560 px), tải lên bucket project-images
- * (projects/<projectId>/<imageId>-<w>.webp) và tải ảnh GỐC vào bucket riêng tư project-originals
- * để hàng đợi chép sang Google Drive.
+ * (<folder>/<imageId>-<w>.webp). Ảnh dự án (folder "projects/<projectId>") còn tải ảnh GỐC vào
+ * bucket riêng tư project-originals để hàng đợi chép sang Google Drive.
+ * Trả về storagePath = "<folder>/<imageId>" (không có đuôi, xem lib/image-loader.ts).
  */
 export async function processAndUpload(
   file: File,
-  projectId: string,
-  onProgress: (stage: UploadStage, percent: number) => void,
-): Promise<ProcessedUpload> {
+  folder: string,
+  onProgress: (stage: UploadStage, percent: number) => void = () => {},
+  opts: { keepOriginal?: boolean } = {},
+): Promise<ProcessedUpload & { storagePath: string }> {
+  const keepOriginal = opts.keepOriginal ?? folder.startsWith("projects/");
   const supabase = createClient();
   const id = crypto.randomUUID();
 
@@ -77,7 +80,7 @@ export async function processAndUpload(
 
   const source = decodable instanceof File ? decodable : new File([decodable], file.name, { type: decodable.type });
   const longest = Math.max(width, height);
-  const total = IMAGE_WIDTHS.length * 2 + 1;
+  const total = IMAGE_WIDTHS.length * 2 + (keepOriginal ? 1 : 0);
   let step = 0;
   const tick = (stage: UploadStage) => onProgress(stage, Math.round(10 + (++step / total) * 85));
 
@@ -93,7 +96,7 @@ export async function processAndUpload(
     tick("compress");
     const { error } = await supabase.storage
       .from("project-images")
-      .upload(`projects/${projectId}/${id}-${w}.webp`, compressed, {
+      .upload(`${folder}/${id}-${w}.webp`, compressed, {
         contentType: "image/webp",
         cacheControl: "31536000",
         upsert: false,
@@ -103,14 +106,18 @@ export async function processAndUpload(
   }
 
   // Ảnh gốc (giữ nguyên định dạng) cho Google Drive
-  const ext = (file.name.match(/\.([a-z0-9]+)$/i)?.[1] ?? "jpg").toLowerCase();
-  const originalPath = `${projectId}/${id}.${ext}`;
-  const { error: oe } = await supabase.storage
-    .from("project-originals")
-    .upload(originalPath, file, { contentType: file.type || "application/octet-stream", upsert: false });
-  if (oe) console.error("[upload] Không lưu được ảnh gốc (vẫn tiếp tục)", oe);
-  tick("upload");
+  let originalPath: string | null = null;
+  if (keepOriginal) {
+    const ext = (file.name.match(/\.([a-z0-9]+)$/i)?.[1] ?? "jpg").toLowerCase();
+    const path = `${folder.replace(/^projects\//, "")}/${id}.${ext}`;
+    const { error: oe } = await supabase.storage
+      .from("project-originals")
+      .upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
+    if (oe) console.error("[upload] Không lưu được ảnh gốc (vẫn tiếp tục)", oe);
+    else originalPath = path;
+    tick("upload");
+  }
 
   onProgress("save", 97);
-  return { id, width, height, blurhash, originalPath: oe ? null : originalPath, originalName: file.name };
+  return { id, width, height, blurhash, originalPath, originalName: file.name, storagePath: `${folder}/${id}` };
 }
