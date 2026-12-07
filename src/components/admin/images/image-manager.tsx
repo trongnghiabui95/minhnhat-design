@@ -221,7 +221,10 @@ export function ImageManager({
     const invalid = validateImageFile(file);
     if (invalid) return patchUpload(key, { stage: "error", error: invalid, percent: 100 });
     try {
-      const up = await processAndUpload(file, projectId, (stage, percent) => patchUpload(key, { stage, percent }));
+      const { storagePath: _sp, ...up } = await processAndUpload(file, `projects/${projectId}`, (stage, percent) =>
+        patchUpload(key, { stage, percent }),
+      );
+      void _sp;
       const r = await createImageRecordAction({ ...up, projectId });
       if (!r.ok || !r.data) throw new Error(r.ok ? "Không lưu được ảnh" : r.message);
       const rec = { ...r.data, image_hotspots: [] };
@@ -366,7 +369,7 @@ export function ImageManager({
       {images.length === 0 ? (
         <p className="text-center text-sm text-ink-muted">Chưa có ảnh nào.</p>
       ) : (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+        <DndContext id="dnd-project-images" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={images.map((i) => i.id)} strategy={rectSortingStrategy}>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
               {images.map((img) => (

@@ -5,6 +5,8 @@ import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/env";
 
 /** Trang /admin không cần đăng nhập. */
 const ADMIN_PUBLIC_PATHS = ["/admin/login", "/admin/quen-mat-khau"];
+/** Trang chỉ admin vào được (editor bị chuyển về /admin). */
+const ADMIN_ONLY_PATHS = ["/admin/nguoi-dung", "/admin/cai-dat", "/admin/dong-bo"];
 /** Trang /admin chỉ cần đăng nhập (chưa cần vai trò / xác thực 2 lớp). */
 const ADMIN_SESSION_ONLY_PATHS = ["/admin/dat-lai-mat-khau", "/admin/xac-thuc-2-lop"];
 
@@ -72,7 +74,7 @@ export async function updateSession(request: NextRequest) {
     return redirectTo("/admin/login", { error: "forbidden" });
   }
   // Trang chỉ dành cho admin
-  if (pathname.startsWith("/admin/nguoi-dung") && profile.role !== "admin") {
+  if (ADMIN_ONLY_PATHS.some((p) => pathname.startsWith(p)) && profile.role !== "admin") {
     return redirectTo("/admin", { error: "admin-only" });
   }
 
