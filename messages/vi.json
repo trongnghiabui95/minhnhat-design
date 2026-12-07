@@ -5,11 +5,11 @@
     "tagline": "Thiết Kế & Thi Công"
   },
   "nav": {
-    "projects": "Dự án",
-    "styles": "Phong cách",
-    "services": "Dịch vụ",
-    "about": "Về chúng tôi",
-    "contact": "Liên hệ",
+    "projects": "Projects",
+    "styles": "Styles",
+    "services": "Services",
+    "about": "About",
+    "contact": "Contact",
     "cta": "Nhận tư vấn",
     "openMenu": "Mở menu",
     "closeMenu": "Đóng menu",
