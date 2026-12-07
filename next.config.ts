@@ -4,6 +4,13 @@ import { securityHeaders } from "./src/lib/security/headers";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+// Chấp nhận cả tên biến không có tiền tố NEXT_PUBLIC_ (SUPABASE_URL, SUPABASE_ANON_KEY)
+// để cấu hình trên host không bị lệch tên. Giá trị được nhúng lúc build.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "";
+const supabaseAnonKey =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || "";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "";
+
 const nextConfig: NextConfig = {
   images: {
     // Không dùng dịch vụ tối ưu ảnh của host (tính phí / tốn hạn mức).
@@ -13,6 +20,11 @@ const nextConfig: NextConfig = {
     loaderFile: "./src/lib/image-loader.ts",
     deviceSizes: [480, 1280, 2560],
     imageSizes: [240],
+  },
+  env: {
+    NEXT_PUBLIC_SUPABASE_URL: supabaseUrl,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: supabaseAnonKey,
+    NEXT_PUBLIC_SITE_URL: siteUrl,
   },
   poweredByHeader: false,
   // Font cho ảnh Open Graph đọc bằng fs: đưa vào gói hàm server
@@ -24,7 +36,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
-        headers: securityHeaders(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", process.env.NODE_ENV !== "production"),
+        headers: securityHeaders(supabaseUrl, process.env.NODE_ENV !== "production"),
       },
       {
         // File tĩnh có hash: cache lâu dài
