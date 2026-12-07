@@ -5,3 +5,4 @@
 - Giao diện tiếng Việt, code và tên biến tiếng Anh.
 - Logo vector ở `docs/brand/`.
 - Không commit `.env` hoặc khoá bí mật.
+- Chỉ dùng dịch vụ và thư viện miễn phí (xem mục "CHỈ DÙNG DỊCH VỤ MIỄN PHÍ" trong Prompt 0). Cần thứ trả phí thì hỏi chủ doanh nghiệp trước.

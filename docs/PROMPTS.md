@@ -33,10 +33,18 @@ MỤC TIÊU
 STACK BẮT BUỘC
 - Next.js 15 (App Router, Server Components, Server Actions), TypeScript strict
 - Tailwind CSS + shadcn/ui; icon lucide-react; animation framer-motion (nhẹ)
-- Supabase (chọn vùng Singapore ap-southeast-1): Postgres, Auth (email + mật khẩu), Storage (bucket "project-images"), Row Level Security
+- Supabase gói Free (chọn vùng Singapore ap-southeast-1): Postgres, Auth (email + mật khẩu), Storage (bucket "project-images"), Row Level Security
 - Form: react-hook-form + zod; Rich text: Tiptap; Bảng admin: TanStack Table
-- Ảnh: next/image, tự sinh nhiều kích thước, định dạng WebP/AVIF, blur placeholder
-- Deploy: Vercel. Biến môi trường trong .env.local, có .env.example
+- Ảnh: khi tải lên, tạo sẵn 3 cỡ WebP (480px, 1280px, 2560px) ngay trên trình duyệt rồi lưu vào Supabase Storage; hiển thị bằng next/image với unoptimized=true + srcset tự viết (KHÔNG dùng dịch vụ tối ưu ảnh tính phí của nền tảng host); blur placeholder
+- Deploy: Netlify gói Free (cho phép dùng thương mại). KHÔNG dùng Vercel Hobby: gói miễn phí của Vercel cấm dùng cho website kinh doanh. Biến môi trường trong .env.local, có .env.example
+
+CHỈ DÙNG DỊCH VỤ MIỄN PHÍ (bắt buộc)
+- Không thêm bất kỳ dịch vụ hay thư viện nào phải trả phí hoặc bắt nhập thẻ thanh toán. Cần thứ gì ngoài danh sách dưới đây thì hỏi chủ doanh nghiệp trước.
+- Được dùng: Netlify Free, Supabase Free, GitHub (repo, Actions, Codespaces trong hạn mức miễn phí), Google Drive/Sheets/Gmail API (tài khoản Google của chủ), Telegram Bot API, Cloudflare Turnstile, Google Analytics 4, Google Search Console, Sentry gói Developer, mọi thư viện npm mã nguồn mở.
+- Supabase Free tự tạm dừng dự án sau 1 tuần không có hoạt động: thêm GitHub Actions chạy mỗi ngày gọi một truy vấn nhẹ vào DB để giữ dự án luôn hoạt động.
+- Supabase Free không có sao lưu tự động: sao lưu qua Google Drive (Prompt 16).
+- Giữ dung lượng thấp: ảnh trên Supabase chỉ là bản WebP đã nén (ảnh gốc nằm ở Google Drive); theo dõi dung lượng Storage (giới hạn 1 GB) và băng thông (5 GB/tháng) trên trang admin.
+- Tên miền: tạm dùng tên miền miễn phí của Netlify (*.netlify.app) cho đến khi chủ mua tên miền riêng.
 
 MÔ HÌNH DỮ LIỆU (Postgres)
 - profiles(id = auth.users.id, full_name, role: 'admin' | 'editor', avatar_url)
@@ -54,7 +62,7 @@ MÔ HÌNH DỮ LIỆU (Postgres)
   status: 'pending' | 'approved' | 'spam', is_admin_reply bool, created_at)
 - leads(id, full_name, phone, email, message, project_id null, ideabook_json,
   budget_range, area_m2, source, status: 'new' | 'contacted' | 'quoted' | 'won' | 'lost',
-  note, consent bool, notified_email bool, notified_zalo bool, created_at)
+  note, consent bool, notified_email bool, notified_telegram bool, created_at)
 - site_settings(key, value_json)  // hotline, zalo, facebook, địa chỉ, banner trang chủ, số liệu, đơn giá ước tính
 - activity_logs(id, user_id, action, entity, entity_id, created_at)
 - sync_jobs(id, type, payload, status, attempts, last_error, created_at)  // đồng bộ Google Drive
@@ -152,9 +160,10 @@ Xây trang /du-an/[slug] theo dạng bài tạp chí:
 ```text
 1. Trang /lien-he: form (họ tên, điện thoại VN hợp lệ, email, loại công trình, m², ngân sách, thời gian mong muốn, lời nhắn) + ô bắt buộc "Tôi đồng ý để MINHAT Design liên hệ tư vấn" (lưu consent), bản đồ nhúng, giờ làm việc, hotline 093 266 27 06.
 2. Khi khách gửi form (ở bất kỳ trang nào): LƯU lead vào DB TRƯỚC, sau đó mới gửi thông báo:
-   - Email báo admin (Resend).
-   - Tin Zalo tới số điện thoại của admin qua Zalo ZNS (Zalo Notification Service; cần Zalo Official Account đã xác thực và mẫu tin được duyệt; danh sách số nhận lấy từ site_settings, nhiều số được).
-   Gửi thông báo không được làm chậm hay làm hỏng việc lưu lead; lỗi gửi thì ghi log và thử lại; cập nhật notified_email / notified_zalo.
+   - Email báo admin: gửi qua Gmail API bằng chính tài khoản Google của chủ (dùng chung kết nối OAuth ở Prompt 16, thêm quyền gmail.send). Miễn phí, không dùng dịch vụ gửi mail trả phí.
+   - Tin nhắn Telegram tới điện thoại của chủ và nhân viên qua Telegram Bot API (miễn phí): tạo bot bằng @BotFather, lưu bot token ở biến môi trường, danh sách chat ID nhận tin lưu trong site_settings. Tin gồm tên, số điện thoại, nhu cầu, dự án quan tâm và nút mở trang chi tiết khách trong admin.
+   - KHÔNG dùng Zalo ZNS (tính phí theo tin). Trong admin vẫn có nút mở Zalo của khách (link https://zalo.me/<số khách>) để liên hệ thủ công.
+   Gửi thông báo không được làm chậm hay làm hỏng việc lưu lead; lỗi gửi thì ghi log và thử lại; cập nhật notified_email / notified_telegram.
 3. Trang /uoc-tinh-chi-phi: wizard 4 bước (loại nhà → diện tích → phong cách → mức hoàn thiện Cơ bản/Khá/Cao cấp) ra khoảng giá = m² × đơn giá trong site_settings. Ghi rõ "giá tham khảo". Cuối wizard mời để lại số điện thoại nhận báo giá chi tiết.
 4. Nút nổi góc phải: Zalo, Gọi, Messenger (đọc từ site_settings), thu gọn trên mobile.
 5. Trang /ve-chung-toi (câu chuyện, đội ngũ kiến trúc sư, giải thưởng), /dich-vu (thiết kế nội thất, thiết kế kiến trúc, thi công trọn gói, bảng giá tham khảo), /chinh-sach-bao-mat (cách thu thập và dùng thông tin khách), trang 404 đẹp.
@@ -208,7 +217,7 @@ Xây /admin:
 
 ```text
 1. Tải ảnh: kéo thả nhiều ảnh, thanh tiến trình từng ảnh. Chấp nhận JPG/PNG/WebP/HEIC, tối đa 15 MB.
-2. Nén phía client (browser-image-compression) về cạnh dài tối đa 2560px trước khi tải lên Supabase Storage; lưu width, height, sinh blurhash. Ảnh GỐC chưa nén được đưa vào hàng đợi chép sang Google Drive (Prompt 16).
+2. Nén phía client (browser-image-compression) thành 3 bản WebP (cạnh dài 480px, 1280px, 2560px) rồi tải lên Supabase Storage; lưu width, height, sinh blurhash. Hiện dung lượng Storage đã dùng / 1 GB ở đầu trang. Ảnh GỐC chưa nén được đưa vào hàng đợi chép sang Google Drive (Prompt 16).
 3. Trong tab Hình ảnh của dự án: kéo thả để sắp thứ tự (dnd-kit), chọn ảnh bìa, sửa alt/chú thích, đánh dấu loại (thư viện, trước, sau, mặt bằng), xoá.
 4. Trình gắn hotspot: bấm lên ảnh để đặt chấm, nhập nhãn, mô tả, link; kéo để di chuyển.
 5. Trang /admin/thu-vien-anh: xem mọi ảnh, lọc theo dự án, tìm ảnh chưa có alt, xoá ảnh không dùng (có xác nhận).
@@ -219,7 +228,7 @@ Xây /admin:
 
 ```text
 1. /admin/binh-luan: tab Chờ duyệt / Đã duyệt / Spam; duyệt, đánh dấu spam, xoá, trả lời với tư cách kiến trúc sư (is_admin_reply). Thao tác hàng loạt. Hiện dự án liên quan.
-2. /admin/khach-hang: danh sách khách đăng ký, mới nhất trên cùng, khách chưa xử lý tô đậm. Cột: thời gian, họ tên, số điện thoại, nhu cầu, m², ngân sách, dự án quan tâm, trạng thái, "Đã thông báo" (email/Zalo gửi thành công chưa). Tìm theo tên/số điện thoại, lọc theo ngày/trạng thái/dự án.
+2. /admin/khach-hang: danh sách khách đăng ký, mới nhất trên cùng, khách chưa xử lý tô đậm. Cột: thời gian, họ tên, số điện thoại, nhu cầu, m², ngân sách, dự án quan tâm, trạng thái, "Đã thông báo" (email/Telegram gửi thành công chưa). Tìm theo tên/số điện thoại, lọc theo ngày/trạng thái/dự án.
 3. Chế độ Kanban theo trạng thái (Mới → Đã liên hệ → Đã báo giá → Chốt / Mất), kéo thả đổi trạng thái.
 4. Chi tiết khách: thông tin, dự án quan tâm, bộ sưu tập ý tưởng họ gửi, ghi chú nội bộ, nút gọi / mở Zalo của khách.
 5. Xuất CSV/Excel danh sách theo khoảng ngày.
@@ -230,7 +239,7 @@ Xây /admin:
 
 ```text
 1. /admin/danh-muc: CRUD danh mục theo 3 loại (phong cách, không gian, công trình), ảnh đại diện, đoạn giới thiệu, kéo thả sắp xếp.
-2. /admin/cai-dat: sửa site_settings bằng form: thông tin công ty, hotline, Zalo, Facebook, địa chỉ, email, số điện thoại nhận thông báo Zalo, email nhận thông báo, banner trang chủ, số liệu uy tín, cảm nhận khách hàng, đơn giá ước tính/m² theo mức hoàn thiện, bật/tắt đóng dấu ảnh.
+2. /admin/cai-dat: sửa site_settings bằng form: thông tin công ty, hotline, Zalo, Facebook, địa chỉ, email, Telegram chat ID nhận thông báo (nút "Gửi tin thử"), email nhận thông báo, banner trang chủ, số liệu uy tín, cảm nhận khách hàng, đơn giá ước tính/m² theo mức hoàn thiện, bật/tắt đóng dấu ảnh.
 3. /admin/nguoi-dung (chỉ admin): mời qua email, đổi vai trò, khoá tài khoản.
 4. Mọi form dùng zod, toast thông báo thành công/lỗi bằng tiếng Việt.
 ```
@@ -262,11 +271,11 @@ Xây /admin:
 ### Prompt 15 – Triển khai và bàn giao
 
 ```text
-1. Deploy lên Vercel, nối Supabase production (vùng Singapore), cấu hình biến môi trường, gắn tên miền [DOMAIN] + HTTPS.
-2. Lưu ý gói Supabase: gói Free bị tạm dừng sau 1 tuần không hoạt động — khi chạy thật dùng gói Pro, hoặc báo chủ doanh nghiệp quyết định.
-3. Sao lưu: bật backup của Supabase; Prompt 16 lo bản sao trên Google Drive.
-4. Giám sát lỗi bằng Sentry (gói miễn phí).
-5. Viết README: cách chạy local, cấu trúc thư mục, biến môi trường, cách thêm admin, cách cấu hình Zalo ZNS và Google Drive.
+1. Deploy lên Netlify gói Free (nối repo GitHub, mỗi Pull Request có link xem thử), nối Supabase Free (vùng Singapore), cấu hình biến môi trường. Tạm dùng tên miền *.netlify.app; khi chủ mua tên miền [DOMAIN] thì gắn vào + HTTPS miễn phí.
+2. GitHub Actions: (a) giữ Supabase hoạt động mỗi ngày; (b) mỗi đêm xuất bản sao cơ sở dữ liệu (pg_dump) đẩy vào thư mục Sao-luu trên Google Drive.
+3. Theo dõi hạn mức miễn phí: trang admin hiện dung lượng Storage, băng thông Supabase và mức dùng Netlify; cảnh báo qua Telegram khi vượt 80%.
+4. Giám sát lỗi bằng Sentry (gói Developer miễn phí).
+5. Viết README: cách chạy local, cấu trúc thư mục, biến môi trường, cách thêm admin, cách tạo bot Telegram và kết nối Google (Drive, Sheets, Gmail).
 6. Viết Hướng dẫn sử dụng cho admin (tiếng Việt, có ảnh chụp màn hình): đăng dự án mới, sắp xếp ảnh, gắn hotspot, duyệt bình luận, xử lý khách đăng ký, xem dữ liệu trên Google Drive.
 ```
 
@@ -292,14 +301,14 @@ KẾT NỐI GOOGLE
 - Dùng Google Drive API v3 + Google Sheets API (thư viện googleapis).
 - Nếu chủ dùng Gmail cá nhân: đăng nhập OAuth 2.0 bằng chính tài khoản Google của chủ một lần trong trang admin (nút "Kết nối Google Drive"), lưu refresh token đã mã hoá trong DB. Không dùng service account cho Gmail cá nhân vì service account không có dung lượng lưu trữ riêng, tải file vào Drive cá nhân sẽ lỗi.
 - Nếu chủ dùng Google Workspace: có thể dùng service account + Shared Drive.
-- Chỉ xin quyền tối thiểu (drive.file và spreadsheets). Khoá và token chỉ ở server, không bao giờ ra client.
+- Chỉ xin quyền tối thiểu (drive.file, spreadsheets và gmail.send cho email thông báo ở Prompt 6). Khoá và token chỉ ở server, không bao giờ ra client.
 
 KHI NÀO ĐỒNG BỘ
 - Admin lưu/đăng/sửa/lưu trữ dự án → cập nhật dòng theo id trong tab "Du an" (upsert, không tạo trùng).
 - Admin tải ảnh lên → song song với Supabase Storage, chép ảnh GỐC vào images/<slug-du-an>/; xoá ảnh trên web → chuyển file trên Drive vào thùng rác Drive (không xoá vĩnh viễn).
 - Có khách đăng ký tư vấn hoặc bình luận mới → thêm dòng vào tab tương ứng.
 - Đổi slug dự án → đổi tên thư mục ảnh tương ứng.
-- Chạy bất đồng bộ bằng hàng đợi (bảng sync_jobs + cron Vercel hoặc Supabase Edge Function mỗi phút). Thao tác của admin và khách KHÔNG được chờ Google. Lỗi → thử lại tối đa 5 lần (chờ tăng dần), rồi đánh dấu thất bại.
+- Chạy bất đồng bộ bằng hàng đợi (bảng sync_jobs + Netlify Scheduled Functions hoặc Supabase Edge Function + pg_cron mỗi phút, trong hạn mức miễn phí). Thao tác của admin và khách KHÔNG được chờ Google. Lỗi → thử lại tối đa 5 lần (chờ tăng dần), rồi đánh dấu thất bại.
 
 TRANG ADMIN /admin/dong-bo
 - Trạng thái kết nối Google, tài khoản đang kết nối, lần đồng bộ gần nhất, số việc đang chờ / thất bại (xem chi tiết lỗi).
@@ -321,7 +330,7 @@ NGHIỆM THU
 
 ## Lộ trình
 
-1. **Giai đoạn 1 – MVP (khoảng tuần 1–5):** Prompt 0–4, bình luận + lượt thích của Prompt 5, Prompt 6 (liên hệ, thông báo email + Zalo, nút nổi), Prompt 7–12, Prompt 14–16.
+1. **Giai đoạn 1 – MVP (khoảng tuần 1–5):** Prompt 0–4, bình luận + lượt thích của Prompt 5, Prompt 6 (liên hệ, thông báo email + Telegram, nút nổi), Prompt 7–12, Prompt 14–16.
 2. **Giai đoạn 2 – Tăng chuyển đổi (tuần 6–8):** bộ sưu tập ý tưởng, hotspot, ước tính chi phí, tour 360°, bảng vật liệu.
 3. **Giai đoạn 3 – Kéo khách từ Google (tuần 9 trở đi):** Prompt 13 đầy đủ với blog, song ngữ Việt – Anh.
 
@@ -334,7 +343,7 @@ NGHIỆM THU
 - [ ] Lightbox vuốt được trên điện thoại, điều khiển được bằng bàn phím
 - [ ] Thanh trượt Trước/Sau hoạt động mượt
 - [ ] Bình luận mới chỉ hiện sau khi admin duyệt
-- [ ] Gửi form liên hệ → admin nhận email và tin Zalo trong vòng 1 phút; khách vẫn được lưu kể cả khi gửi thông báo lỗi
+- [ ] Gửi form liên hệ → admin nhận email và tin Telegram trong vòng 1 phút; khách vẫn được lưu kể cả khi gửi thông báo lỗi
 - [ ] Nút Gọi / Zalo / Facebook mở đúng 093 266 27 06 và facebook.com/MINHATdesign
 - [ ] Lighthouse mobile ≥ 90 cho trang chủ và trang chi tiết
 - [ ] Chia sẻ link lên Facebook/Zalo hiện đúng ảnh và tiêu đề
