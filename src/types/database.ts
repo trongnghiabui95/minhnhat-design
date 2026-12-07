@@ -162,6 +162,23 @@ export type ProjectViewStat = {
   views: number;
 };
 
+export type GoogleConnection = {
+  id: number;
+  account_email: string | null;
+  refresh_token_enc: string | null;
+  scopes: string | null;
+  root_folder_id: string | null;
+  images_folder_id: string | null;
+  backup_folder_id: string | null;
+  spreadsheet_id: string | null;
+  sheet_ids: Json;
+  project_folders: Json;
+  last_sync_at: string | null;
+  last_backup_at: string | null;
+  connected_at: string | null;
+  updated_at: string;
+};
+
 export type SyncJob = {
   id: number;
   type: string;
@@ -189,6 +206,7 @@ export type Database = {
       activity_logs: Table<ActivityLog, "action" | "entity">;
       sync_jobs: Table<SyncJob, "type">;
       project_view_stats: Table<ProjectViewStat, "project_id" | "day">;
+      google_connection: Table<GoogleConnection, "id">;
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -219,6 +237,22 @@ export type Database = {
         Returns: Project[];
       };
       rate_limit_take: { Args: { p_key: string; p_limit: number; p_window: string }; Returns: boolean };
+      google_connection_status: {
+        Args: never;
+        Returns: {
+          connected: boolean;
+          account_email: string | null;
+          root_folder_id: string | null;
+          spreadsheet_id: string | null;
+          last_sync_at: string | null;
+          last_backup_at: string | null;
+          connected_at: string | null;
+        }[];
+      };
+      free_tier_usage: { Args: never; Returns: { db_bytes: number; storage_bytes: number; storage_files: number }[] };
+      claim_sync_jobs: { Args: { p_limit?: number }; Returns: SyncJob[] };
+      requeue_stuck_sync_jobs: { Args: never; Returns: number };
+      enqueue_sync: { Args: { p_type: string; p_payload: Json }; Returns: undefined };
       record_login_attempt: { Args: { p_email: string; p_ip: string; p_success: boolean }; Returns: undefined };
     };
     Enums: {
