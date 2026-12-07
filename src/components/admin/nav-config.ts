@@ -8,7 +8,8 @@ export type AdminNavKey =
   | "leads"
   | "sync"
   | "settings"
-  | "users";
+  | "users"
+  | "help";
 
 export interface AdminNavItem {
   key: AdminNavKey;
@@ -28,4 +29,5 @@ export const adminNav: AdminNavItem[] = [
   { key: "sync", href: "/admin/dong-bo", label: "Đồng bộ Drive", adminOnly: true },
   { key: "settings", href: "/admin/cai-dat", label: "Trang & Cài đặt", adminOnly: true },
   { key: "users", href: "/admin/nguoi-dung", label: "Người dùng", adminOnly: true },
+  { key: "help", href: "/admin/huong-dan", label: "Hướng dẫn" },
 ];

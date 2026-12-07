@@ -2,7 +2,8 @@
 
 Dành cho chủ doanh nghiệp và nhân viên quản lý website. Ảnh minh hoạ dùng dữ liệu mẫu.
 
-- Trang quản trị: **https://minhatdesign.netlify.app/admin** (đổi theo tên miền thật khi có).
+- Trang quản trị: **https://minhatdesign.netlify.app/admin** (đổi theo tên miền thật khi có). Website không có nút đăng nhập cho khách: gõ thẳng địa chỉ này và lưu vào bookmark.
+- Trang hướng dẫn này luôn mở được ở menu **Hướng dẫn** (cuối menu trái).
 - Vai trò:
   - **Quản trị viên (admin)**: toàn quyền, gồm xoá dự án, Cài đặt, Người dùng, Đồng bộ Drive.
   - **Biên tập viên (editor)**: viết và sửa dự án, bài viết, ảnh, danh mục; duyệt bình luận; xử lý khách. Không xoá được dự án, không vào Cài đặt / Người dùng / Đồng bộ Drive.
@@ -11,7 +12,7 @@ Dành cho chủ doanh nghiệp và nhân viên quản lý website. Ảnh minh ho
 
 ## 1. Đăng nhập
 
-![Đăng nhập](huong-dan/01-dang-nhap.jpg)
+![Đăng nhập](../public/huong-dan-admin/01-dang-nhap.jpg)
 
 1. Mở `/admin/login`, nhập email và mật khẩu.
 2. Quên mật khẩu: bấm **Quên mật khẩu?**, nhập email, mở link trong email để đặt mật khẩu mới.
@@ -28,20 +29,20 @@ Trang đầu tiên sau khi đăng nhập gồm:
 
 ## 3. Đăng dự án mới
 
-![Danh sách dự án](huong-dan/02-danh-sach-du-an.jpg)
+![Danh sách dự án](../public/huong-dan-admin/02-danh-sach-du-an.jpg)
 
 1. Menu **Dự án** → **Thêm dự án**.
 2. Tab **Thông tin**: tên dự án (đường dẫn tự tạo, không dấu), tóm tắt, địa điểm, diện tích, năm, ngân sách (chữ hiển thị + **Ngân sách tối đa (triệu đồng)** dùng cho bộ lọc), loại công trình, kiến trúc sư phụ trách, tick các **danh mục** (phong cách, không gian).
 
-   ![Form dự án](huong-dan/03-form-du-an.jpg)
+   ![Form dự án](../public/huong-dan-admin/03-form-du-an.jpg)
 
-3. Bấm **Lưu** để lưu nháp. Hệ thống tự lưu mỗi 30 giây khi có thay đổi; trên cùng hiện "Đã lưu lúc …".
+3. Bấm **Lưu** để lưu nháp. **Phải lưu một lần thì tab Hình ảnh mới hiện ô tải ảnh.** Hệ thống tự lưu mỗi 30 giây khi có thay đổi; trên cùng hiện "Đã lưu lúc …".
 4. Tab **Nội dung**: mong muốn của chủ nhà, giải pháp, bài viết (tiêu đề, in đậm, danh sách, trích dẫn, chèn ảnh của dự án, chèn video YouTube).
 5. Tab **Vật liệu & màu**: gõ vật liệu rồi Enter; chọn màu bằng ô màu → **Thêm màu**.
 6. Tab **Media**: link video YouTube, link tour 360° (Kuula, Matterport).
 7. Tab **SEO**: tiêu đề và mô tả hiện trên Google (có đếm ký tự và xem trước).
 
-   ![SEO](huong-dan/06-seo.jpg)
+   ![SEO](../public/huong-dan-admin/06-seo.jpg)
 
 8. **Đăng**: đổi trạng thái thành **Đã đăng** rồi **Lưu**. Muốn hẹn giờ đăng thì chọn **Ngày giờ đăng** trong tương lai (giờ Việt Nam).
 9. **Xem trước**: xem trang dự án như khách thấy, kể cả khi còn là nháp.
@@ -50,12 +51,12 @@ Trang đầu tiên sau khi đăng nhập gồm:
 Khác:
 - **Nhân bản**: tạo bản sao (nháp) để làm dự án tương tự.
 - **Lưu trữ**: ẩn khỏi website nhưng không xoá.
-- **Xoá hẳn** (chỉ admin): phải gõ lại đúng tên dự án để xác nhận.
+- **Xoá hẳn** (chỉ admin): mở dự án, **kéo xuống cuối trang**, bấm nút chữ đỏ **Xoá hẳn**, gõ lại đúng tên dự án để xác nhận.
 - Trong danh sách: tick nhiều dự án để **Đăng / Ẩn / Lưu trữ** cùng lúc.
 
 ## 4. Ảnh dự án: tải lên, sắp xếp, ảnh bìa
 
-![Quản lý ảnh](huong-dan/04-hinh-anh.jpg)
+![Quản lý ảnh](../public/huong-dan-admin/04-hinh-anh.jpg)
 
 1. Mở dự án → tab **Hình ảnh** (lưu dự án trước nếu là dự án mới).
 2. Kéo thả nhiều ảnh vào khung, hoặc bấm **Chọn ảnh**. Nhận JPG, PNG, WebP, HEIC (ảnh iPhone), tối đa 15 MB/ảnh. Mỗi ảnh có thanh tiến trình; website tự nén thành 3 cỡ cho nhanh.
@@ -74,7 +75,7 @@ Khác:
 
 ## 5. Gắn điểm sản phẩm (hotspot)
 
-![Gắn hotspot](huong-dan/05-hotspot.jpg)
+![Gắn hotspot](../public/huong-dan-admin/05-hotspot.jpg)
 
 1. Tab **Hình ảnh** → bấm biểu tượng ghim ở dưới ảnh.
 2. Bấm lên vị trí trên ảnh để đặt chấm → nhập **Nhãn** (bắt buộc), mô tả, link sản phẩm → **Lưu điểm**.
@@ -84,7 +85,7 @@ Trên trang dự án, khách thấy các chấm tròn và bấm vào để xem t
 
 ## 6. Duyệt bình luận
 
-![Bình luận](huong-dan/07-binh-luan.jpg)
+![Bình luận](../public/huong-dan-admin/07-binh-luan.jpg)
 
 - Bình luận mới **chưa hiện** trên website cho đến khi được duyệt.
 - Menu **Bình luận**, tab **Chờ duyệt**:
@@ -96,14 +97,14 @@ Trên trang dự án, khách thấy các chấm tròn và bấm vào để xem t
 
 ## 7. Xử lý khách đăng ký tư vấn
 
-![Khách liên hệ](huong-dan/08-khach-hang.jpg)
+![Khách liên hệ](../public/huong-dan-admin/08-khach-hang.jpg)
 
 - Khi có khách gửi form, chủ doanh nghiệp nhận **tin Telegram** và **email** (nếu đã cài, xem mục 10). Khách luôn được lưu dù thông báo bị lỗi. Cột **Đã thông báo** cho biết email/Telegram đã gửi được chưa.
 - Menu **Khách liên hệ**: khách mới tô đậm. Tìm theo tên hoặc số điện thoại, lọc theo ngày, trạng thái, dự án.
 - Đổi trạng thái ngay trên danh sách: Mới → Đã liên hệ → Đã báo giá → Chốt / Mất.
 - **Kanban**: kéo thẻ khách sang cột trạng thái mới.
 
-  ![Kanban](huong-dan/09-kanban.jpg)
+  ![Kanban](../public/huong-dan-admin/09-kanban.jpg)
 
 - Bấm tên khách để xem chi tiết: dự án quan tâm, **bộ sưu tập ý tưởng** khách gửi, **ghi chú nội bộ**, nút **Gọi** và **Zalo** tới khách.
 - **Excel / CSV**: xuất danh sách theo bộ lọc đang chọn (ví dụ chọn khoảng ngày rồi bấm Excel).
@@ -117,7 +118,7 @@ Trên trang dự án, khách thấy các chấm tròn và bấm vào để xem t
 - **Bài viết**: viết bài blog (cùng trình soạn thảo với dự án), có ảnh bìa và SEO.
 - **Trang & Cài đặt** (chỉ admin):
 
-  ![Cài đặt](huong-dan/10-cai-dat.jpg)
+  ![Cài đặt](../public/huong-dan-admin/10-cai-dat.jpg)
 
   - Thông tin công ty (địa chỉ, email, giờ làm việc, bản đồ Google Maps).
   - Hotline, Zalo, Facebook, Messenger. Sửa hotline ở đây là website đổi theo ở mọi nơi.
@@ -126,6 +127,7 @@ Trên trang dự án, khách thấy các chấm tròn và bấm vào để xem t
   - Đơn giá ước tính/m² cho trang Ước tính chi phí.
   - Bật/tắt đóng dấu logo lên ảnh.
 - **Người dùng** (chỉ admin): mời nhân viên qua email (họ bấm link để đặt mật khẩu), đổi vai trò, khoá / mở khoá.
+  - Email mời gửi bằng dịch vụ mặc định của Supabase, chỉ được vài thư mỗi giờ. Nếu báo giới hạn: tạo tài khoản trong Supabase → **Authentication → Users → Add user** (tick **Auto Confirm User**), rồi nhờ kỹ thuật gán vai trò.
 
 ## 9. Xem dữ liệu trên Google Drive
 
@@ -147,6 +149,10 @@ Website là nơi lưu chính. Google Drive là **bản sao một chiều** để
 6. Mục **Hạn mức gói miễn phí** cho biết dung lượng đã dùng. Vượt 80% sẽ có cảnh báo qua Telegram.
 
 ## 10. Câu hỏi thường gặp
+
+- **Trang admin báo "Application error" hoặc trắng trang?** Thường do website vừa cập nhật. Bấm **Ctrl + F5** để tải lại. Nếu Chrome đang **dịch trang** (Google Dịch), tắt dịch cho website này: bấm biểu tượng dịch trên thanh địa chỉ → **Không bao giờ dịch trang web này**.
+- **Bấm Lưu báo "Có lỗi xảy ra"?** Tải lại trang rồi thử lại. Vẫn lỗi thì chụp màn hình gửi bộ phận kỹ thuật.
+- **Muốn bỏ dự án/bình luận/khách mẫu?** Dữ liệu ban đầu là mẫu để xem thử giao diện: xoá trong admin hoặc nhờ kỹ thuật xoá một lần.
 
 - **Sửa xong mà website chưa đổi?** Dự án và cài đặt cập nhật ngay sau khi lưu. Nếu vẫn chưa thấy, tải lại trang (Ctrl+F5). Dự án hẹn giờ sẽ tự hiện trong vòng 1 giờ sau giờ hẹn.
 - **Không nhận được tin Telegram?** Vào Cài đặt → Nhận thông báo → kiểm tra chat ID → **Gửi tin thử Telegram**. Trước đó phải nhắn `/start` cho bot của website một lần.
