@@ -10,16 +10,18 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+  /* Chữ "mảnh" (font-light) đậm lên một bậc cho dễ đọc, rõ hơn trên nền kem (bản đầu: 300) */
+  --font-weight-light: 400;
   /* Màu thương hiệu */
-  --color-charcoal: #3d342e;
-  --color-charcoal-900: #2b2520;
-  --color-charcoal-700: #51463e;
+  --color-charcoal: #2a2420; /* tối hơn bản đầu #3d342e theo yêu cầu chủ doanh nghiệp */
+  --color-charcoal-900: #1c1815;
+  --color-charcoal-700: #3d342e;
   --color-silver: #b8b2ac;
   --color-silver-light: #c8c7c3;
   --color-cream: #f6f4f0;
   --color-cream-dark: #ece8e1;
-  --color-ink: #1f1d1b;
-  --color-ink-muted: #5e5852;
+  --color-ink: #171513;
+  --color-ink-muted: #47423d; /* tối hơn bản đầu #5e5852 */
   --color-walnut: #8a6a4c;
   /* Chữ màu gỗ: đậm hơn để đạt tương phản WCAG AA trên nền kem (≥ 4,8:1) */
   --color-walnut-ink: #7a5c40;
