@@ -21,16 +21,16 @@ type Table<Row, Required extends keyof Row = never> = {
   Relationships: [];
 };
 
-export interface Profile {
+export type Profile = {
   id: string;
   full_name: string | null;
   role: UserRole;
   avatar_url: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface Category {
+export type Category = {
   id: string;
   name: string;
   slug: string;
@@ -39,9 +39,9 @@ export interface Category {
   image_url: string | null;
   sort_order: number;
   created_at: string;
-}
+};
 
-export interface Project {
+export type Project = {
   id: string;
   title: string;
   slug: string;
@@ -69,14 +69,14 @@ export interface Project {
   created_by: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface ProjectCategory {
+export type ProjectCategory = {
   project_id: string;
   category_id: string;
-}
+};
 
-export interface ProjectImage {
+export type ProjectImage = {
   id: string;
   project_id: string;
   storage_path: string;
@@ -88,9 +88,9 @@ export interface ProjectImage {
   sort_order: number;
   kind: ImageKind;
   created_at: string;
-}
+};
 
-export interface ImageHotspot {
+export type ImageHotspot = {
   id: string;
   image_id: string;
   x_percent: number;
@@ -99,9 +99,9 @@ export interface ImageHotspot {
   description: string | null;
   product_url: string | null;
   created_at: string;
-}
+};
 
-export interface Comment {
+export type Comment = {
   id: string;
   project_id: string;
   parent_id: string | null;
@@ -112,9 +112,9 @@ export interface Comment {
   status: CommentStatus;
   is_admin_reply: boolean;
   created_at: string;
-}
+};
 
-export interface Lead {
+export type Lead = {
   id: string;
   full_name: string;
   phone: string;
@@ -132,25 +132,25 @@ export interface Lead {
   notified_telegram: boolean;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface SiteSetting {
+export type SiteSetting = {
   key: string;
   value_json: Json;
   is_public: boolean;
   updated_at: string;
-}
+};
 
-export interface ActivityLog {
+export type ActivityLog = {
   id: number;
   user_id: string | null;
   action: string;
   entity: string;
   entity_id: string | null;
   created_at: string;
-}
+};
 
-export interface SyncJob {
+export type SyncJob = {
   id: number;
   type: string;
   payload: Json;
@@ -160,9 +160,9 @@ export interface SyncJob {
   run_after: string;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface Database {
+export type Database = {
   public: {
     Tables: {
       profiles: Table<Profile, "id">;
@@ -177,11 +177,11 @@ export interface Database {
       activity_logs: Table<ActivityLog, "action" | "entity">;
       sync_jobs: Table<SyncJob, "type">;
     };
-    Views: Record<never, never>;
+    Views: { [_ in never]: never };
     Functions: {
-      current_user_role: { Args: Record<never, never>; Returns: UserRole | null };
-      is_staff: { Args: Record<never, never>; Returns: boolean };
-      is_admin: { Args: Record<never, never>; Returns: boolean };
+      current_user_role: { Args: never; Returns: UserRole | null };
+      is_staff: { Args: never; Returns: boolean };
+      is_admin: { Args: never; Returns: boolean };
     };
     Enums: {
       user_role: UserRole;
@@ -192,6 +192,6 @@ export interface Database {
       lead_status: LeadStatus;
       sync_job_status: SyncJobStatus;
     };
-    CompositeTypes: Record<never, never>;
+    CompositeTypes: { [_ in never]: never };
   };
-}
+};

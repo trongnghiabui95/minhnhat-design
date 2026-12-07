@@ -3,6 +3,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 
 /** Thông tin liên hệ hiển thị ở header/footer/nút nổi (key "contact" và "company"). */
 export interface ContactSettings {
@@ -30,7 +31,6 @@ export const defaultContact: ContactSettings = {
   messengerUrl: "https://m.me/MINHATdesign",
 };
 
-export const SITE_SETTINGS_TAG = "site-settings";
 
 type Row = { key: string; value_json: unknown };
 
@@ -51,7 +51,7 @@ const fetchPublicSettings = unstable_cache(
     return data ?? [];
   },
   ["public-site-settings"],
-  { tags: [SITE_SETTINGS_TAG], revalidate: 3600 },
+  { tags: [CACHE_TAGS.siteSettings], revalidate: 3600 },
 );
 
 /** Đọc toàn bộ site_settings công khai dưới dạng map key → value. */

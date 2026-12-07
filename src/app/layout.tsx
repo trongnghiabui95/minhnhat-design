@@ -2,21 +2,20 @@ import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, Montserrat } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
-import { Toaster } from "@/components/ui/sonner";
-import { siteUrl } from "@/lib/env";
+import { siteUrl, supabaseUrl } from "@/lib/env";
 import "./globals.css";
 
 // next/font tự tải và self-host font lúc build (không gọi Google khi chạy).
+// Montserrat là font variable: 1 file cho mọi độ đậm (dùng 300–500), ít request hơn.
 const montserrat = Montserrat({
   subsets: ["latin", "vietnamese"],
-  weight: ["300", "400", "500"],
   variable: "--font-montserrat",
   display: "swap",
 });
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["400", "500"], // chỉ tải độ đậm thực sự dùng cho nội dung
   variable: "--font-be-vietnam-pro",
   display: "swap",
 });
@@ -44,11 +43,17 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
   return (
-    <html lang={locale} className={`${montserrat.variable} ${beVietnamPro.variable}`}>
+    <html lang={locale} className={`${montserrat.variable} ${beVietnamPro.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Đánh dấu có JS để hiệu ứng xuất hiện chỉ ẩn nội dung khi chắc chắn sẽ hiện lại */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        {/* Kết nối sớm tới nơi chứa ảnh (ảnh mẫu Unsplash, ảnh thật trên Supabase Storage) */}
+        <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="" />
+        {supabaseUrl && <link rel="preconnect" href={supabaseUrl} crossOrigin="" />}
+      </head>
       <body>
         <NextIntlClientProvider>
           {children}
-          <Toaster />
         </NextIntlClientProvider>
       </body>
     </html>
