@@ -1,4 +1,6 @@
-// Netlify Scheduled Function (gói Free): mỗi phút gọi API xử lý hàng đợi đồng bộ Drive + thông báo.
+// Netlify Scheduled Function (gói Free): mỗi giờ gọi API xử lý hàng đợi đồng bộ Drive + thông báo gửi lại.
+// Việc đồng bộ thường được chạy ngay sau mỗi thao tác admin (runAction → after), lịch này chỉ dọn việc sót
+// (bình luận/like của khách, việc chờ thử lại). Chạy mỗi phút tốn khoảng 100 credits/tháng nên không dùng.
 // Cần biến môi trường CRON_SECRET (giống trên website). URL do Netlify tự gán.
 const handler = async () => {
   const base = process.env.URL;
@@ -9,4 +11,4 @@ const handler = async () => {
 
 export default handler;
 
-export const config = { schedule: "* * * * *" };
+export const config = { schedule: "@hourly" };

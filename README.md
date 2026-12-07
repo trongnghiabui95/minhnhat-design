@@ -46,7 +46,7 @@ supabase/migrations/     Lược đồ, RLS, Storage, tìm kiếm, thống kê, 
 supabase/seed.sql        Dữ liệu mẫu (12 danh mục, 6 dự án ảnh Unsplash, cài đặt)
 supabase/tests/          Test RLS chạy trên Postgres thường
 tests/e2e/               Playwright
-netlify/functions/       Netlify Scheduled Functions (hàng đợi mỗi phút, sao lưu 02:00)
+netlify/functions/       Netlify Scheduled Functions (hàng đợi mỗi giờ, sao lưu 02:00)
 .github/workflows/       CI, tự chạy migration, giữ Supabase hoạt động, sao lưu DB, E2E
 docs/                    Yêu cầu, hướng dẫn admin, logo
 ```
@@ -66,7 +66,7 @@ Khai báo trên **Netlify → Manage → Keys and secrets** (giao diện cũ: Si
 | `NEXT_PUBLIC_SITE_URL` | ✅ | Link tuyệt đối (sitemap, email, ảnh chia sẻ) |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | Kết nối Supabase (khoá công khai) |
 | `SUPABASE_SERVICE_ROLE_KEY` | ✅ (secret) | Giới hạn đăng nhập sai, mời người dùng, thông báo, đồng bộ Drive |
-| `CRON_SECRET` | ✅ (secret) | Hàng đợi chạy mỗi phút, sao lưu đêm, nhận pg_dump |
+| `CRON_SECRET` | ✅ (secret) | Hàng đợi chạy mỗi giờ, sao lưu đêm, nhận pg_dump |
 | `TELEGRAM_BOT_TOKEN` | nên có (secret) | Tin nhắn báo khách mới |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `TOKEN_ENCRYPTION_KEY` | nên có (secret) | Google Drive/Sheets + email Gmail |
 | `NEXT_PUBLIC_ALLOW_INDEXING` | khi ra mắt | `true` để Google lập chỉ mục (mặc định chặn) |
@@ -109,7 +109,7 @@ Workflows: `ci.yml` (mỗi PR: typecheck, lint, build, test RLS) · `db-migrate.
 
 ### 4. Netlify
 Nối repo GitHub, branch `main` (mỗi PR có link xem thử). Khai báo biến môi trường như trên. Hai Netlify Scheduled Functions trong `netlify/functions/` tự chạy:
-- `sync-queue`: **mỗi phút**, xử lý hàng đợi đồng bộ Drive và thử gửi lại thông báo.
+- `sync-queue`: **mỗi giờ**, dọn việc đồng bộ Drive còn sót và thử gửi lại thông báo. Việc đồng bộ chính chạy ngay sau mỗi thao tác trong admin. Không đặt mỗi phút: tốn khoảng 100 credits/tháng.
 - `nightly-backup`: 02:00 giờ Việt Nam, xuất Excel sao lưu và kiểm tra hạn mức.
 
 Nếu Netlify báo dùng nhiều lượt gọi hàm, đổi lịch `sync-queue` thành `*/5 * * * *`.
