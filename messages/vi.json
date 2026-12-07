@@ -1,0 +1,35 @@
+{
+  "brand": {
+    "name": "MINHAT Design",
+    "wordmark": "MINHAT DESIGN",
+    "tagline": "Thiết Kế & Thi Công"
+  },
+  "nav": {
+    "projects": "Dự án",
+    "styles": "Phong cách",
+    "services": "Dịch vụ",
+    "about": "Về chúng tôi",
+    "contact": "Liên hệ",
+    "cta": "Nhận tư vấn",
+    "openMenu": "Mở menu",
+    "closeMenu": "Đóng menu",
+    "home": "Trang chủ MINHAT Design",
+    "mainNav": "Điều hướng chính"
+  },
+  "footer": {
+    "about": "Thiết kế nội thất, kiến trúc và thi công trọn gói. Mỗi không gian là một câu chuyện riêng của gia chủ.",
+    "contactHeading": "Liên hệ",
+    "exploreHeading": "Khám phá",
+    "address": "Địa chỉ",
+    "hotline": "Hotline / Zalo",
+    "email": "Email",
+    "followHeading": "Theo dõi",
+    "privacy": "Chính sách bảo mật",
+    "rights": "Bảo lưu mọi quyền."
+  },
+  "home": {
+    "comingSoon": "Trang chủ đang được xây dựng (Prompt 2).",
+    "viewProjects": "Xem dự án",
+    "freeConsult": "Tư vấn miễn phí"
+  }
+}

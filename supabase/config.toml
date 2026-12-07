@@ -1,0 +1,39 @@
+# Cấu hình Supabase CLI (chạy local: `npx supabase start`, cần Docker).
+# Project thật: tạo ở supabase.com (gói Free, vùng Singapore ap-southeast-1), rồi
+#   npx supabase link --project-ref <ref> && npx supabase db push
+project_id = "minhat-design"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[studio]
+enabled = true
+port = 54323
+
+[storage]
+enabled = true
+file_size_limit = "15MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/admin/dat-lai-mat-khau"]
+# Không có đăng ký công khai: admin mời người dùng qua email (Prompt 7, 12)
+enable_signup = false
+
+[auth.email]
+enable_signup = false
+double_confirm_changes = true
+enable_confirmations = true
