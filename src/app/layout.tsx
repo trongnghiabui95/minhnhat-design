@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, Montserrat } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
-import { siteUrl, supabaseUrl } from "@/lib/env";
+import { allowIndexing, siteUrl, supabaseUrl } from "@/lib/env";
 import "./globals.css";
 
 // next/font tự tải và self-host font lúc build (không gọi Google khi chạy).
@@ -29,6 +29,8 @@ export const metadata: Metadata = {
   description:
     "MINHAT Design – thiết kế nội thất, kiến trúc và thi công trọn gói. Xem các dự án nhà phố, căn hộ, biệt thự và nhận tư vấn miễn phí.",
   applicationName: "MINHAT Design",
+  // Chưa ra mắt: không cho máy tìm kiếm lập chỉ mục (xem NEXT_PUBLIC_ALLOW_INDEXING)
+  robots: allowIndexing ? undefined : { index: false, follow: false },
   openGraph: {
     type: "website",
     locale: "vi_VN",
