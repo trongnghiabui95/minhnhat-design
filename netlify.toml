@@ -1,6 +1,9 @@
 # Netlify gói Free. Plugin Next.js (OpenNext) được Netlify tự cài khi phát hiện Next.js.
 [build]
   command = "npm run build"
+  # Bỏ qua build (không tốn credits) khi chỉ đổi migration, workflow GitHub hoặc tài liệu.
+  # Lệnh trả về 0 = không có thay đổi cần build.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)supabase' ':(exclude).github' ':(exclude)docs' ':(exclude)*.md'"
   publish = ".next"
 
 [build.environment]

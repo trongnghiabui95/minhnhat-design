@@ -37,7 +37,7 @@ jobs:
           version: latest
       - name: Đánh dấu 3 migration đầu đã chạy tay lúc khởi tạo
         if: steps.check.outputs.skip != 'true'
-        run: supabase migration repair --status applied 20261207000100 20261207000200 20261207000300 --db-url "$SUPABASE_DB_URL"
+        run: supabase migration repair --status applied 20261207000100 20261207000200 20261207000300 --db-url "$SUPABASE_DB_URL" --yes
       - name: Chạy migration mới
         if: steps.check.outputs.skip != 'true'
-        run: supabase db push --db-url "$SUPABASE_DB_URL"
+        run: supabase db push --db-url "$SUPABASE_DB_URL" --yes
