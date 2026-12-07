@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="38 30 240 248" width="240" height="248">
+  <title>MINHAT Design</title>
+  <defs><mask id="notch"><rect x="0" y="0" width="320" height="320" fill="#fff"/><rect x="246" y="144" width="17" height="14" fill="#000"/></mask></defs>
+  <g fill="#B8B2AC" mask="url(#notch)">
+    <polygon points="38,30 70,30 160,104 250,30 278,30 278,52 160,140 38,52"/>
+    <rect x="250" y="30" width="28" height="248"/>
+    <polygon points="38,66 278,250 278,278 244,278 38,104"/>
+    <rect x="38" y="88" width="28" height="190"/>
+  </g>
+</svg>
