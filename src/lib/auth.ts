@@ -24,21 +24,20 @@ export interface StaffSession {
 /** Đọc người dùng + profile của request hiện tại (cache trong 1 request). */
 export const getStaffSession = cache(async (): Promise<StaffSession | null> => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
+  // getClaims() xác minh JWT tại chỗ bằng khoá công khai (ES256) của dự án, không gọi máy chủ Auth
+  // như getUser(): bớt một lượt đi Mỹ ↔ Singapore cho mỗi trang/thao tác admin.
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const claims = claimsData?.claims;
+  if (!claims?.sub) return null;
+  const userId = claims.sub;
 
-  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const [{ data: aal }, { data: profile }] = await Promise.all([
+    supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+    supabase.from("profiles").select("id, full_name, role, avatar_url").eq("id", userId).maybeSingle(),
+  ]);
   if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") return null;
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id, full_name, role, avatar_url")
-    .eq("id", user.id)
-    .maybeSingle();
   if (!profile) return null;
-  return { userId: user.id, email: user.email ?? null, profile };
+  return { userId, email: typeof claims.email === "string" ? claims.email : null, profile };
 });
 
 const allowed = (role: UserRole, need: UserRole) => (need === "editor" ? role === "admin" || role === "editor" : role === "admin");

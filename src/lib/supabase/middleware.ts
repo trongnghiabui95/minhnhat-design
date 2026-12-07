@@ -42,10 +42,10 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  // Không chèn code giữa createServerClient và getUser(): dễ làm người dùng bị đăng xuất ngẫu nhiên.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Không chèn code giữa createServerClient và getClaims(): dễ làm người dùng bị đăng xuất ngẫu nhiên.
+  // getClaims() tự làm mới phiên khi hết hạn và xác minh JWT tại chỗ (khoá ES256), không gọi máy chủ Auth.
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims?.sub ?? null;
 
   if (!isAdmin || matches(pathname, ADMIN_PUBLIC_PATHS)) return response;
 
@@ -58,7 +58,7 @@ export async function updateSession(request: NextRequest) {
     return res;
   };
 
-  if (!user) {
+  if (!userId) {
     return redirectTo("/admin/login", { next: pathname + request.nextUrl.search });
   }
   if (matches(pathname, ADMIN_SESSION_ONLY_PATHS)) return response;
@@ -69,7 +69,7 @@ export async function updateSession(request: NextRequest) {
     return redirectTo("/admin/xac-thuc-2-lop", { next: pathname });
   }
 
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
   if (!profile || (profile.role !== "admin" && profile.role !== "editor")) {
     return redirectTo("/admin/login", { error: "forbidden" });
   }
