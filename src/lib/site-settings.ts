@@ -16,6 +16,8 @@ export interface ContactSettings {
   zaloUrl: string;
   facebookUrl: string;
   messengerUrl: string;
+  workingHours: string;
+  mapEmbedUrl: string | null;
 }
 
 /** Giá trị mặc định (trùng seed) để trang vẫn hiển thị khi chưa nối Supabase. */
@@ -29,6 +31,8 @@ export const defaultContact: ContactSettings = {
   zaloUrl: "https://zalo.me/0932662706",
   facebookUrl: "https://www.facebook.com/MINHATdesign",
   messengerUrl: "https://m.me/MINHATdesign",
+  workingHours: "Thứ 2 – Thứ 7: 8:00 – 17:30",
+  mapEmbedUrl: null,
 };
 
 
@@ -80,10 +84,38 @@ export async function getContactSettings(): Promise<ContactSettings> {
     zaloUrl: pickString(contact, "zalo_url") ?? defaultContact.zaloUrl,
     facebookUrl: pickString(contact, "facebook_url") ?? defaultContact.facebookUrl,
     messengerUrl: pickString(contact, "messenger_url") ?? defaultContact.messengerUrl,
+    workingHours: pickString(company, "working_hours") ?? defaultContact.workingHours,
+    // Chỉ nhận link nhúng Google Maps
+    mapEmbedUrl: (() => {
+      const u = pickString(company, "map_embed_url");
+      return u && /^https:\/\/(www\.)?google\.com\/maps\/embed/.test(u) ? u : null;
+    })(),
   };
 }
 
 /** Giá trị còn chờ chủ doanh nghiệp cung cấp, dạng "[...]" — không hiển thị ra ngoài. */
 export function isPlaceholder(value: string) {
   return /^\[.*\]$/.test(value.trim());
+}
+
+export interface EstimateLevel {
+  key: "basic" | "standard" | "premium";
+  label: string;
+  pricePerM2: number;
+}
+
+/** Đơn giá ước tính/m² theo mức hoàn thiện (sửa trong admin → Cài đặt → Đơn giá). */
+export async function getEstimatePrices(): Promise<EstimateLevel[]> {
+  const s = await getPublicSettings();
+  const levels = (s.estimate_prices as { levels?: Record<string, { label?: string; price_per_m2?: number }> } | undefined)?.levels ?? {};
+  const def: Record<EstimateLevel["key"], [string, number]> = {
+    basic: ["Cơ bản", 4_500_000],
+    standard: ["Khá", 6_500_000],
+    premium: ["Cao cấp", 9_500_000],
+  };
+  return (Object.keys(def) as EstimateLevel["key"][]).map((key) => ({
+    key,
+    label: levels[key]?.label || def[key][0],
+    pricePerM2: Number(levels[key]?.price_per_m2) > 0 ? Number(levels[key]!.price_per_m2) : def[key][1],
+  }));
 }

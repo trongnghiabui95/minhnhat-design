@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Logo } from "@/components/brand/logo";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavLinks } from "@/components/layout/nav-links";
+import { IdeabookLink } from "@/components/layout/ideabook-link";
 import { ctaHref, mainNav } from "@/lib/navigation";
 
 export async function SiteHeader() {
@@ -25,6 +26,7 @@ export async function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <IdeabookLink />
           <Link
             href={ctaHref}
             className="hidden h-10 items-center rounded-xs border border-silver/60 px-5 font-heading text-xs font-medium tracking-brand-tight text-cream uppercase transition-colors hover:border-cream hover:bg-cream hover:text-charcoal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-silver sm:inline-flex"

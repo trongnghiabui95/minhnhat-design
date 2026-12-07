@@ -46,6 +46,16 @@ export async function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/uoc-tinh-chi-phi" className={linkClass}>
+                Ước tính chi phí
+              </Link>
+            </li>
+            <li>
+              <Link href="/y-tuong-cua-toi" className={linkClass}>
+                Ý tưởng của tôi
+              </Link>
+            </li>
           </ul>
         </div>
 

@@ -39,7 +39,7 @@ export function SaveButton({
       )}
     >
       <Heart className={cn("size-[18px]", saved && "fill-walnut text-walnut")} strokeWidth={1.5} aria-hidden />
-      {label && <span>{text}</span>}
+      {label && <span className="hidden sm:inline">{text}</span>}
     </button>
   );
 }

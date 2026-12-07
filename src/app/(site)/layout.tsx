@@ -1,8 +1,11 @@
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { FloatingContact } from "@/components/layout/floating-contact";
+import { getContactSettings } from "@/lib/site-settings";
 
 /** Layout chung cho trang khách: header than nâu, nội dung, footer. */
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const contact = await getContactSettings();
   return (
     <>
       <a
@@ -16,6 +19,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         {children}
       </main>
       <SiteFooter />
+      <FloatingContact hotline={contact.hotline} hotlineTel={contact.hotlineTel} zaloUrl={contact.zaloUrl} messengerUrl={contact.messengerUrl} />
     </>
   );
 }
