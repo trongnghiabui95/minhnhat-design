@@ -139,6 +139,26 @@ do $$ begin
   assert not exists (select 1 from public.projects where slug = 'du-an-nhap'), 'admin xoá được dự án';
 end $$;
 
+-- Thống kê: khách tăng lượt xem/thích/lưu qua RPC, không đọc/ghi bảng thống kê
+set role anon;
+select public.increment_project_view('1d13ffba-8778-5050-ab96-f7a69eb7a8b4');
+select public.change_project_like('1d13ffba-8778-5050-ab96-f7a69eb7a8b4', 1);
+select public.change_project_save('1d13ffba-8778-5050-ab96-f7a69eb7a8b4', 1);
+do $$ begin
+  assert public.change_project_like('1d13ffba-8778-5050-ab96-f7a69eb7a8b4', 5) is null, 'chỉ cho delta ±1';
+  assert public.change_project_like('00000000-0000-0000-0000-00000000d002', 1) is null, 'không thích được dự án chưa đăng';
+  begin
+    perform * from public.project_view_stats;
+    raise exception 'LẼ RA PHẢI BỊ CHẶN: anon đọc project_view_stats';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+do $$ begin
+  assert (select views from public.project_view_stats where project_id = '1d13ffba-8778-5050-ab96-f7a69eb7a8b4') = 1, 'ghi lượt xem theo ngày';
+  assert (select save_count from public.projects where id = '1d13ffba-8778-5050-ab96-f7a69eb7a8b4') = 1, 'tăng lượt lưu';
+end $$;
+
 -- login_attempts: khách và người đăng nhập không đụng được
 set role anon;
 do $$ begin

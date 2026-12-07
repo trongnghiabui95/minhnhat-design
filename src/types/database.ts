@@ -64,6 +64,7 @@ export type Project = {
   published_at: string | null;
   view_count: number;
   like_count: number;
+  save_count: number;
   seo_title: string | null;
   seo_description: string | null;
   created_by: string | null;
@@ -150,6 +151,12 @@ export type ActivityLog = {
   created_at: string;
 };
 
+export type ProjectViewStat = {
+  project_id: string;
+  day: string;
+  views: number;
+};
+
 export type SyncJob = {
   id: number;
   type: string;
@@ -176,6 +183,7 @@ export type Database = {
       site_settings: Table<SiteSetting, "key" | "value_json">;
       activity_logs: Table<ActivityLog, "action" | "entity">;
       sync_jobs: Table<SyncJob, "type">;
+      project_view_stats: Table<ProjectViewStat, "project_id" | "day">;
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -186,6 +194,9 @@ export type Database = {
         Args: { p_email: string; p_ip: string; p_window?: string };
         Returns: { by_email_ip: number; by_ip: number; retry_after: string | null }[];
       };
+      increment_project_view: { Args: { p_project_id: string }; Returns: undefined };
+      change_project_like: { Args: { p_project_id: string; p_delta: number }; Returns: number | null };
+      change_project_save: { Args: { p_project_id: string; p_delta: number }; Returns: number | null };
       record_login_attempt: { Args: { p_email: string; p_ip: string; p_success: boolean }; Returns: undefined };
     };
     Enums: {

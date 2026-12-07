@@ -6,6 +6,7 @@ export const CACHE_TAGS = {
   projects: "projects",
   categories: "categories",
   siteSettings: "site-settings",
+  comments: "comments",
 } as const;
 
 export const ISR_REVALIDATE_SECONDS = 3600;
