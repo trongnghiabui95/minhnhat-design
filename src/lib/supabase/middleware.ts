@@ -3,11 +3,29 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/env";
 
-/** Làm mới phiên Supabase trên mỗi request (theo hướng dẫn @supabase/ssr). */
+/** Trang /admin không cần đăng nhập. */
+const ADMIN_PUBLIC_PATHS = ["/admin/login", "/admin/quen-mat-khau"];
+/** Trang /admin chỉ cần đăng nhập (chưa cần vai trò / xác thực 2 lớp). */
+const ADMIN_SESSION_ONLY_PATHS = ["/admin/dat-lai-mat-khau", "/admin/xac-thuc-2-lop"];
+
+const matches = (pathname: string, list: string[]) => list.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+
+/**
+ * Làm mới phiên Supabase trên mỗi request (theo hướng dẫn @supabase/ssr)
+ * và chặn /admin/* khi chưa đăng nhập hoặc không phải admin/editor.
+ * Server action và RLS vẫn kiểm tra quyền lần nữa (không chỉ dựa vào middleware).
+ */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
+  const { pathname } = request.nextUrl;
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
 
-  if (!isSupabaseConfigured) return response;
+  if (!isSupabaseConfigured) {
+    if (isAdmin && !matches(pathname, ADMIN_PUBLIC_PATHS)) {
+      return NextResponse.redirect(new URL("/admin/login?error=config", request.url));
+    }
+    return response;
+  }
 
   const supabase = createServerClient<Database>(supabaseUrl, supabaseAnonKey, {
     cookies: {
@@ -23,8 +41,40 @@ export async function updateSession(request: NextRequest) {
   });
 
   // Không chèn code giữa createServerClient và getUser(): dễ làm người dùng bị đăng xuất ngẫu nhiên.
-  // Phần chặn /admin theo vai trò sẽ thêm ở Prompt 7.
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!isAdmin || matches(pathname, ADMIN_PUBLIC_PATHS)) return response;
+
+  // Chuyển hướng nhưng giữ cookie phiên vừa làm mới
+  const redirectTo = (path: string, params?: Record<string, string>) => {
+    const url = new URL(path, request.url);
+    for (const [k, v] of Object.entries(params ?? {})) url.searchParams.set(k, v);
+    const res = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((c) => res.cookies.set(c));
+    return res;
+  };
+
+  if (!user) {
+    return redirectTo("/admin/login", { next: pathname + request.nextUrl.search });
+  }
+  if (matches(pathname, ADMIN_SESSION_ONLY_PATHS)) return response;
+
+  // Bắt buộc xác thực 2 lớp nếu tài khoản đã bật
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+    return redirectTo("/admin/xac-thuc-2-lop", { next: pathname });
+  }
+
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  if (!profile || (profile.role !== "admin" && profile.role !== "editor")) {
+    return redirectTo("/admin/login", { error: "forbidden" });
+  }
+  // Trang chỉ dành cho admin
+  if (pathname.startsWith("/admin/nguoi-dung") && profile.role !== "admin") {
+    return redirectTo("/admin", { error: "admin-only" });
+  }
 
   return response;
 }

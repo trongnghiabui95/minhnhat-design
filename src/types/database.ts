@@ -182,6 +182,11 @@ export type Database = {
       current_user_role: { Args: never; Returns: UserRole | null };
       is_staff: { Args: never; Returns: boolean };
       is_admin: { Args: never; Returns: boolean };
+      login_failures: {
+        Args: { p_email: string; p_ip: string; p_window?: string };
+        Returns: { by_email_ip: number; by_ip: number; retry_after: string | null }[];
+      };
+      record_login_attempt: { Args: { p_email: string; p_ip: string; p_success: boolean }; Returns: undefined };
     };
     Enums: {
       user_role: UserRole;
