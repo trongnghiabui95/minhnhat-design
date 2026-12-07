@@ -1,5 +1,8 @@
 import "server-only";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/database";
+
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, ISR_REVALIDATE_SECONDS } from "@/lib/cache-tags";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -40,14 +43,30 @@ const ORDER: Record<ProjectFilters["sort"], { column: string; ascending: boolean
   "thich-nhieu": { column: "like_count", ascending: false },
 };
 
+/**
+ * Lọc dự án bằng hàm search_projects, chỉ lấy id. Sắp xếp/phân trang làm trên bảng projects:
+ * PostgREST không order được trên kết quả hàm trả về setof projects (báo "column projects.x does not exist").
+ */
+export async function matchingProjectIds(
+  supabase: SupabaseClient<Database>,
+  args: Database["public"]["Functions"]["search_projects"]["Args"],
+): Promise<string[]> {
+  const { data, error } = await supabase.rpc("search_projects", args).select("id").limit(1000);
+  if (error) throw error;
+  return ((data ?? []) as { id: string }[]).map((r) => r.id);
+}
+
 const cachedSearch = unstable_cache(
   async (key: string, offset: number, limit: number) => {
     const f = JSON.parse(key) as ProjectFilters;
     const supabase = createPublicClient();
     const o = ORDER[f.sort];
+    const ids = await matchingProjectIds(supabase, rpcArgs(f));
+    if (!ids.length) return { items: [] as ProjectCard[], total: 0 };
     const { data, error, count } = await supabase
-      .rpc("search_projects", rpcArgs(f), { count: "exact" })
-      .select(PROJECT_CARD_SELECT)
+      .from("projects")
+      .select(PROJECT_CARD_SELECT, { count: "exact" })
+      .in("id", ids)
       .order(o.column, { ascending: o.ascending })
       .order("published_at", { ascending: false })
       .range(offset, offset + limit - 1);
@@ -83,13 +102,7 @@ const cachedImages = unstable_cache(
   async (key: string, offset: number, limit: number) => {
     const f = JSON.parse(key) as ProjectFilters;
     const supabase = createPublicClient();
-    const { data: ids, error: e1 } = await supabase
-      .rpc("search_projects", rpcArgs(f))
-      .select("id")
-      .order(ORDER[f.sort].column, { ascending: false })
-      .limit(200);
-    if (e1) throw e1;
-    const projectIds = (ids ?? []).map((r) => (r as { id: string }).id);
+    const projectIds = await matchingProjectIds(supabase, rpcArgs(f));
     if (!projectIds.length) return { items: [] as MasonryImage[], total: 0 };
     const { data, error, count } = await supabase
       .from("project_images")
