@@ -51,6 +51,7 @@ export type Project = {
   location: string | null;
   area_m2: number | null;
   budget_range: string | null;
+  budget_million: number | null;
   year: number | null;
   building_type: string | null;
   client_brief: string | null;
@@ -203,6 +204,21 @@ export type Database = {
       change_project_save: { Args: { p_project_id: string; p_delta: number }; Returns: number | null };
       storage_usage: { Args: never; Returns: { bucket_id: string; files: number; bytes: number }[] };
       orphan_storage_objects: { Args: never; Returns: { name: string; bytes: number; created_at: string }[] };
+      search_projects: {
+        Args: {
+          p_q?: string | null;
+          p_styles?: string[] | null;
+          p_space?: string | null;
+          p_building?: string | null;
+          p_area_min?: number | null;
+          p_area_max?: number | null;
+          p_budget_min?: number | null;
+          p_budget_max?: number | null;
+          p_year?: number | null;
+        };
+        Returns: Project[];
+      };
+      rate_limit_take: { Args: { p_key: string; p_limit: number; p_window: string }; Returns: boolean };
       record_login_attempt: { Args: { p_email: string; p_ip: string; p_success: boolean }; Returns: undefined };
     };
     Enums: {

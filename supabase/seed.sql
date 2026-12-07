@@ -201,4 +201,15 @@ insert into public.site_settings (key, value_json, is_public) values
   ('notifications', '{"emails": [], "telegram_chat_ids": []}'::jsonb, false)
 on conflict (key) do nothing;
 
+-- Ngân sách dạng số (triệu đồng) để lọc theo khoảng (cột thêm ở migration 0900)
+update public.projects set budget_million = case slug
+  when 'can-ho-japandi-thu-duc' then 500
+  when 'nha-pho-hien-dai-go-vap' then 1800
+  when 'biet-thu-indochine-da-lat' then 3000
+  when 'can-ho-bac-au-ha-dong' then 350
+  when 'biet-thu-tan-co-dien-thao-dien' then 5000
+  when 'nha-pho-wabi-sabi-hoi-an' then 1300
+end
+where budget_million is null;
+
 commit;
