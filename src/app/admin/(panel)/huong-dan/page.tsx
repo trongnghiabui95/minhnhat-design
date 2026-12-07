@@ -19,7 +19,7 @@ export default async function GuidePage() {
     <>
       <PageHeader title="Hướng dẫn sử dụng" description="Cách dùng trang quản trị. Bấm mục bên dưới để nhảy tới phần cần xem." />
       <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
-        <nav aria-label="Mục lục" className="lg:sticky lg:top-6 lg:self-start">
+        <nav aria-label="Mục lục" className="lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto">
           <ol className="space-y-1 rounded-lg border border-line bg-white p-4 text-sm">
             {headings.map((h) => (
               <li key={h.id}>

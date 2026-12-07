@@ -71,7 +71,7 @@ function parseBlocks(lines: Line[], key: string, imageSrc: (src: string) => stri
       const id = slugify(h[2]);
       if (level === 2) headings.push({ id, text: h[2] });
       const cls =
-        level === 1 ? "font-heading text-2xl" : level === 2 ? "mt-10 scroll-mt-20 border-t border-line pt-8 font-heading text-xl" : "mt-6 font-medium";
+        level === 1 ? "font-heading text-2xl" : level === 2 ? "mt-10 scroll-mt-24 border-t border-line pt-8 font-heading text-xl" : "mt-6 font-medium";
       const Tag = (level === 1 ? "h1" : level === 2 ? "h2" : "h3") as "h1" | "h2" | "h3";
       nodes.push(
         <Tag key={k} id={id} className={cls}>
