@@ -1,6 +1,6 @@
 # Tự chạy migration mới (supabase/migrations) lên Supabase production khi merge vào main.
 # Cần secret SUPABASE_DB_URL = chuỗi kết nối "Session pooler" (IPv4) lấy ở Supabase → Connect.
-# Seed KHÔNG chạy ở đây (chỉ chạy tay một lần lúc khởi tạo).
+# Seed chỉ tự chạy khi database còn trống (project mới); có dữ liệu rồi thì bỏ qua.
 name: Migration Supabase
 
 on:
@@ -35,9 +35,26 @@ jobs:
         if: steps.check.outputs.skip != 'true'
         with:
           version: latest
-      - name: Đánh dấu 3 migration đầu đã chạy tay lúc khởi tạo
+      - name: Đánh dấu 3 migration đầu nếu đã chạy tay (database cũ, chưa có lịch sử migration)
         if: steps.check.outputs.skip != 'true'
-        run: supabase migration repair --status applied 20261207000100 20261207000200 20261207000300 --db-url "$SUPABASE_DB_URL" --yes
+        run: |
+          has_schema=$(psql "$SUPABASE_DB_URL" -tAc "select to_regclass('public.projects') is not null")
+          has_history=$(psql "$SUPABASE_DB_URL" -tAc "select to_regclass('supabase_migrations.schema_migrations') is not null")
+          if [ "$has_schema" = "t" ] && [ "$has_history" != "t" ]; then
+            supabase migration repair --status applied 20261207000100 20261207000200 20261207000300 --db-url "$SUPABASE_DB_URL" --yes
+          else
+            echo "Không cần đánh dấu (database mới hoặc đã có lịch sử migration)."
+          fi
       - name: Chạy migration mới
         if: steps.check.outputs.skip != 'true'
         run: supabase db push --db-url "$SUPABASE_DB_URL" --yes
+      - name: Nạp dữ liệu mẫu nếu database còn trống
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          n=$(psql "$SUPABASE_DB_URL" -tAc "select (select count(*) from public.categories) + (select count(*) from public.projects)")
+          if [ "$n" = "0" ]; then
+            psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/seed.sql
+            echo "Đã nạp dữ liệu mẫu."
+          else
+            echo "Database đã có dữ liệu, bỏ qua seed."
+          fi
