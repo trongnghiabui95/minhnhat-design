@@ -4,6 +4,7 @@ import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, ISR_REVALIDATE_SECONDS } from "@/lib/cache-tags";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient, createPublicClient } from "@/lib/supabase/server";
+import { matchingProjectIds } from "@/lib/data/projects";
 import { PROJECT_CARD_SELECT, toProjectCard, type ProjectCard, type RawProject } from "@/lib/data/home";
 import type { Comment, ImageHotspot, Project, ProjectImage } from "@/types/database";
 
@@ -63,9 +64,13 @@ async function load(supabase: Client, slug: string): Promise<ProjectDetail | nul
   let similar: ProjectCard[] = [];
   if (catSlugs.length) {
     const styleSlugs = categories.filter((c) => c.type === "style").map((c) => c.slug);
+    const simIds = await matchingProjectIds(supabase, { p_styles: styleSlugs.length ? styleSlugs : undefined }).catch(
+      () => [] as string[],
+    );
     const { data: sim } = await supabase
-      .rpc("search_projects", { p_styles: styleSlugs.length ? styleSlugs : null })
+      .from("projects")
       .select(PROJECT_CARD_SELECT)
+      .in("id", simIds.length ? simIds : ["00000000-0000-0000-0000-000000000000"])
       .neq("id", project.id)
       .order("published_at", { ascending: false })
       .limit(4);
