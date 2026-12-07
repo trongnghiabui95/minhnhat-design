@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
     imageSizes: [240],
   },
   poweredByHeader: false,
+  // Font cho ảnh Open Graph đọc bằng fs: đưa vào gói hàm server
+  // (route ảnh OG có hậu tố ngẫu nhiên nên dùng mẫu chung; font chỉ ~130 KB)
+  outputFileTracingIncludes: {
+    "/**": ["./src/assets/fonts/**"],
+  },
   async headers() {
     return [
       {

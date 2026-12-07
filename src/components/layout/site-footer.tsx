@@ -52,6 +52,11 @@ export async function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/blog" className={linkClass}>
+                Blog
+              </Link>
+            </li>
+            <li>
               <Link href="/y-tuong-cua-toi" className={linkClass}>
                 Ý tưởng của tôi
               </Link>

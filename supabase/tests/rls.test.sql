@@ -239,6 +239,21 @@ do $$ begin
 end $$;
 reset role;
 
+-- Blog: khách chỉ thấy bài đã đăng, editor viết được, chỉ admin xoá
+insert into public.posts (title, slug, status) values ('Bài nháp', 'bai-nhap', 'draft'), ('Bài đăng', 'bai-dang', 'published');
+set role anon;
+do $$ begin assert (select count(*) from public.posts) = 1, 'khách chỉ thấy bài đã đăng'; end $$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000e1', false);
+insert into public.posts (title, slug) values ('Bài editor', 'bai-editor');
+delete from public.posts where slug = 'bai-nhap';
+reset role;
+do $$ begin
+  assert exists (select 1 from public.posts where slug = 'bai-editor'), 'editor viết được bài';
+  assert (select published_at from public.posts where slug = 'bai-dang') is not null, 'đăng bài thì có ngày đăng';
+end $$;
+
 -- Đồng bộ Drive: chưa kết nối thì không xếp việc; kết nối rồi thì trigger tự xếp, không trùng
 delete from public.sync_jobs;
 insert into public.leads (id, full_name, phone, consent) values (gen_random_uuid(), 'Chưa kết nối', '0901234567', true);

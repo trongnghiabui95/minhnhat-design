@@ -38,7 +38,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!d) return { title: "Không tìm thấy dự án" };
   const p = d.project;
   const description = p.seo_description || p.summary || `Dự án ${p.title} – MINHAT Design.`;
-  const ogImage = d.cover ? imageUrl(d.cover.storage_path, 1280) : undefined;
   return {
     title: p.seo_title || p.title,
     description,
@@ -48,7 +47,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: p.seo_title || p.title,
       description,
       url: `/du-an/${p.slug}`,
-      images: ogImage ? [{ url: ogImage, width: 1280, height: 853, alt: d.cover?.alt ?? p.title }] : undefined,
     },
     twitter: { card: "summary_large_image" },
     robots: p.status !== "published" ? { index: false, follow: false } : undefined,

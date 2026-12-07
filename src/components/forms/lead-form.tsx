@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useState, useTransition } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { submitLead } from "@/app/actions/lead";
+import { track } from "@/lib/analytics";
 import { Turnstile } from "@/components/forms/turnstile";
 import { BUDGETS, BUILDING_TYPES, LEAD_NEEDS, TIMELINES, type LeadInput } from "@/lib/validation/lead";
 import { cn } from "@/lib/utils";
@@ -107,6 +108,7 @@ export function LeadForm({
           try {
             const r = await submitLead(payload);
             if (r.ok) {
+              track("submit_lead", { source });
               setDone(true);
               onSuccess?.();
             } else {

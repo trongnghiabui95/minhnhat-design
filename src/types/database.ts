@@ -162,6 +162,23 @@ export type ProjectViewStat = {
   views: number;
 };
 
+export type Post = {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  content_json: Json | null;
+  cover_path: string | null;
+  cover_alt: string | null;
+  status: ProjectStatus;
+  published_at: string | null;
+  seo_title: string | null;
+  seo_description: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type GoogleConnection = {
   id: number;
   account_email: string | null;
@@ -207,6 +224,7 @@ export type Database = {
       sync_jobs: Table<SyncJob, "type">;
       project_view_stats: Table<ProjectViewStat, "project_id" | "day">;
       google_connection: Table<GoogleConnection, "id">;
+      posts: Table<Post, "title" | "slug">;
     };
     Views: { [_ in never]: never };
     Functions: {
