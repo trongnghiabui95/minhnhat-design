@@ -239,4 +239,45 @@ do $$ begin
 end $$;
 reset role;
 
+-- Đồng bộ Drive: chưa kết nối thì không xếp việc; kết nối rồi thì trigger tự xếp, không trùng
+delete from public.sync_jobs;
+insert into public.leads (id, full_name, phone, consent) values (gen_random_uuid(), 'Chưa kết nối', '0901234567', true);
+do $$ begin assert (select count(*) from public.sync_jobs) = 0, 'chưa kết nối Google: không xếp việc'; end $$;
+insert into public.google_connection (id, refresh_token_enc) values (1, 'x');
+set role anon;
+insert into public.leads (id, full_name, phone, consent) values ('00000000-0000-0000-0000-0000000001ea', 'Khách đồng bộ', '0901234567', true);
+reset role;
+do $$ begin
+  assert (select count(*) from public.sync_jobs where type = 'lead.upsert' and payload->>'id' = '00000000-0000-0000-0000-0000000001ea') = 1, 'khách gửi form → xếp việc lead.upsert';
+end $$;
+update public.leads set status = 'contacted' where id = '00000000-0000-0000-0000-0000000001ea';
+update public.leads set notified_telegram = true where id = '00000000-0000-0000-0000-0000000001ea';
+do $$ begin
+  assert (select count(*) from public.sync_jobs where type = 'lead.upsert') = 1, 'không trùng việc đang chờ';
+end $$;
+update public.projects set view_count = view_count + 1 where slug = 'can-ho-japandi-thu-duc';
+do $$ begin assert (select count(*) from public.sync_jobs where type = 'project.upsert') = 0, 'tăng lượt xem không xếp việc'; end $$;
+update public.projects set slug = 'can-ho-japandi-thu-duc-2' where slug = 'can-ho-japandi-thu-duc';
+do $$ begin
+  assert (select count(*) from public.sync_jobs where type = 'project.rename') = 1, 'đổi slug → đổi tên thư mục';
+  assert (select count(*) from public.sync_jobs where type = 'project.upsert') = 1, 'đổi slug → cập nhật dòng dự án';
+end $$;
+update public.site_settings set value_json = value_json where key = 'contact';
+do $$ begin assert (select count(*) from public.sync_jobs where type = 'settings.upsert' and payload->>'id' = 'contact') = 1, 'đổi cài đặt → xếp việc'; end $$;
+set role service_role;
+do $$ begin
+  assert (select count(*) from public.claim_sync_jobs(2)) = 2, 'lấy 2 việc';
+  assert (select count(*) from public.sync_jobs where status = 'processing') = 2, 'đánh dấu đang xử lý';
+end $$;
+reset role;
+set role anon;
+do $$ begin
+  begin
+    perform * from public.google_connection;
+    raise exception 'LẼ RA PHẢI BỊ CHẶN: anon đọc google_connection';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
 select 'RLS: TẤT CẢ KIỂM THỬ ĐẠT' as result;
