@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  CircleHelp,
   ExternalLink,
   FolderKanban,
   Images,
@@ -37,6 +38,7 @@ const ICONS: Record<AdminNavKey, LucideIcon> = {
   sync: RefreshCw,
   settings: Settings,
   users: UserCog,
+  help: CircleHelp,
 };
 
 export interface AdminUser {

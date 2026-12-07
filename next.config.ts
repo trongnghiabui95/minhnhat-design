@@ -31,6 +31,7 @@ const nextConfig: NextConfig = {
   // (route ảnh OG có hậu tố ngẫu nhiên nên dùng mẫu chung; font chỉ ~130 KB)
   outputFileTracingIncludes: {
     "/**": ["./src/assets/fonts/**"],
+    "/admin/huong-dan": ["./docs/HUONG-DAN-ADMIN.md"],
   },
   async headers() {
     return [
