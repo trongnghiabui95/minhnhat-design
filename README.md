@@ -53,7 +53,13 @@ docs/                    Yêu cầu, hướng dẫn admin, logo
 
 ## Biến môi trường
 
-Khai báo trên **Netlify → Site configuration → Environment variables** (đánh dấu *Secret* cho khoá bí mật). Xem mô tả từng biến trong [.env.example](.env.example).
+Khai báo trên **Netlify → Manage → Keys and secrets** (giao diện cũ: Site configuration → Environment variables). Xem mô tả từng biến trong [.env.example](.env.example).
+
+- Tick *Contains secret values* **chỉ** cho khoá bí mật (`SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, token Google/Telegram). **Không** tick cho `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `NEXT_PUBLIC_*`: các giá trị này được nhúng vào mã trang, Netlify sẽ chặn build nếu đánh dấu bí mật.
+- `SUPABASE_URL` / `SUPABASE_ANON_KEY` dùng được thay cho `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+- Biến chỉ có hiệu lực từ **lần build sau**: thêm/sửa biến xong phải deploy lại.
+- GitHub Secrets chỉ dùng cho GitHub Actions; Netlify không đọc được, phải khai báo riêng.
+- Netlify Free: 300 credits/tháng, mỗi lần deploy production khoảng 15 credits. Gom thay đổi code vào ít lần merge; sửa nội dung trong admin không cần deploy.
 
 | Biến | Bắt buộc | Dùng cho |
 | --- | --- | --- |
