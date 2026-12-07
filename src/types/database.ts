@@ -67,6 +67,7 @@ export type Project = {
   save_count: number;
   seo_title: string | null;
   seo_description: string | null;
+  architect: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -88,6 +89,9 @@ export type ProjectImage = {
   blurhash: string | null;
   sort_order: number;
   kind: ImageKind;
+  original_path: string | null;
+  original_name: string | null;
+  drive_file_id: string | null;
   created_at: string;
 };
 
@@ -197,6 +201,8 @@ export type Database = {
       increment_project_view: { Args: { p_project_id: string }; Returns: undefined };
       change_project_like: { Args: { p_project_id: string; p_delta: number }; Returns: number | null };
       change_project_save: { Args: { p_project_id: string; p_delta: number }; Returns: number | null };
+      storage_usage: { Args: never; Returns: { bucket_id: string; files: number; bytes: number }[] };
+      orphan_storage_objects: { Args: never; Returns: { name: string; bytes: number; created_at: string }[] };
       record_login_attempt: { Args: { p_email: string; p_ip: string; p_success: boolean }; Returns: undefined };
     };
     Enums: {

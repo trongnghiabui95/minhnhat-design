@@ -136,12 +136,14 @@ export function AdminShell({
   return (
     <div className="min-h-svh bg-[#f3f1ed] lg:grid lg:grid-cols-[15rem_1fr]">
       {/* Sidebar desktop */}
-      <aside className="sticky top-0 hidden h-svh flex-col gap-6 overflow-y-auto bg-charcoal py-5 lg:flex">
-        {brand}
-        <nav aria-label="Menu quản trị" className="px-2">
-          <NavList role={user.role} badges={badges} />
-        </nav>
-      </aside>
+      <div className="hidden bg-charcoal lg:block">
+        <aside className="sticky top-0 flex h-svh flex-col gap-6 overflow-y-auto py-5">
+          {brand}
+          <nav aria-label="Menu quản trị" className="px-2">
+            <NavList role={user.role} badges={badges} />
+          </nav>
+        </aside>
+      </div>
 
       {/* Menu trượt mobile */}
       <Sheet open={open} onOpenChange={setOpen}>

@@ -159,6 +159,28 @@ do $$ begin
   assert (select save_count from public.projects where id = '1d13ffba-8778-5050-ab96-f7a69eb7a8b4') = 1, 'tăng lượt lưu';
 end $$;
 
+-- Storage: thống kê dung lượng / ảnh mồ côi chỉ staff gọi được
+insert into storage.objects (bucket_id, name, metadata, created_at) values
+  ('project-images', 'projects/x/z-480.webp', '{"size": 1000}', now() - interval '2 hours'),
+  ('project-images', 'projects/x/mo-coi-480.webp', '{"size": 500}', now() - interval '2 hours');
+set role anon;
+do $$ begin
+  begin
+    perform * from public.storage_usage();
+    raise exception 'LẼ RA PHẢI BỊ CHẶN: anon xem dung lượng';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+do $$ begin
+  assert (select bytes from public.storage_usage() where bucket_id = 'project-images') = 1500, 'tính đúng dung lượng';
+  assert (select count(*) from public.orphan_storage_objects()) = 1, 'chỉ 1 file mồ côi';
+  assert (select name from public.orphan_storage_objects()) = 'projects/x/mo-coi-480.webp', 'đúng file mồ côi';
+end $$;
+reset role;
+
 -- login_attempts: khách và người đăng nhập không đụng được
 set role anon;
 do $$ begin
