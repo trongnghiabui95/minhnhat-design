@@ -107,13 +107,23 @@ insert into public.activity_logs (user_id, action, entity, entity_id)
   values ('00000000-0000-0000-0000-0000000000e1', 'update', 'project', 'du-an-nhap');
 insert into storage.objects (bucket_id, name) values ('project-images', 'projects/a/b-480.webp');
 delete from public.projects where slug = 'du-an-nhap';               -- không được (chỉ admin)
-update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000000e1';  -- không được
+update public.profiles set full_name = 'Biên tập A' where id = '00000000-0000-0000-0000-0000000000e1';  -- được (tự sửa tên)
+do $$ begin
+  begin
+    update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000000e1';
+    raise exception 'LẼ RA PHẢI BỊ CHẶN: editor tự nâng quyền';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+update public.profiles set full_name = 'hack' where id = '00000000-0000-0000-0000-0000000000a1';  -- không được (hồ sơ người khác)
 update public.site_settings set value_json = '{"hotline":"x"}' where key = 'contact';        -- không được
 reset role;
 do $$ begin
   assert (select summary from public.projects where slug = 'du-an-nhap') = 'editor sửa', 'editor sửa được dự án';
   assert exists (select 1 from public.projects where slug = 'du-an-nhap'), 'editor KHÔNG được xoá dự án';
   assert (select role from public.profiles where id = '00000000-0000-0000-0000-0000000000e1') = 'editor', 'editor KHÔNG tự nâng quyền';
+  assert (select full_name from public.profiles where id = '00000000-0000-0000-0000-0000000000e1') = 'Biên tập A', 'editor tự sửa được tên';
+  assert (select full_name from public.profiles where id = '00000000-0000-0000-0000-0000000000a1') <> 'hack', 'editor không sửa được hồ sơ người khác';
   assert (select value_json->>'hotline' from public.site_settings where key = 'contact') = '093 266 27 06', 'editor KHÔNG sửa cài đặt';
 end $$;
 
@@ -122,9 +132,39 @@ set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
 update public.site_settings set value_json = value_json || '{"hotline":"093 266 27 06"}' where key = 'contact';
 delete from public.projects where slug = 'du-an-nhap';
+update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000000e1';  -- admin đổi vai trò người khác: được
 reset role;
 do $$ begin
+  assert (select role from public.profiles where id = '00000000-0000-0000-0000-0000000000e1') = 'admin', 'admin đổi được vai trò';
   assert not exists (select 1 from public.projects where slug = 'du-an-nhap'), 'admin xoá được dự án';
 end $$;
+
+-- login_attempts: khách và người đăng nhập không đụng được
+set role anon;
+do $$ begin
+  begin
+    perform * from public.login_attempts;
+    raise exception 'LẼ RA PHẢI BỊ CHẶN: anon đọc login_attempts';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.record_login_attempt('a@b.c', '1.1.1.1', false);
+    raise exception 'LẼ RA PHẢI BỊ CHẶN: anon gọi record_login_attempt';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+-- service role: ghi 5 lần sai → bị khoá
+set role service_role;
+select public.record_login_attempt('x@y.z', '9.9.9.9', false) from generate_series(1, 5);
+do $$ begin
+  assert (select by_email_ip from public.login_failures('X@y.z', '9.9.9.9')) = 5, 'đếm đúng 5 lần sai (không phân biệt hoa thường)';
+  assert (select by_email_ip from public.login_failures('x@y.z', '8.8.8.8')) = 0, 'IP khác không bị tính';
+end $$;
+select public.record_login_attempt('x@y.z', '9.9.9.9', true);
+do $$ begin
+  assert (select by_email_ip from public.login_failures('x@y.z', '9.9.9.9')) = 0, 'đăng nhập đúng thì đặt lại bộ đếm';
+end $$;
+reset role;
 
 select 'RLS: TẤT CẢ KIỂM THỬ ĐẠT' as result;
