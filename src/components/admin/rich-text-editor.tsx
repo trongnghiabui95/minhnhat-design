@@ -94,7 +94,7 @@ export function RichTextEditor({
     editorProps: {
       attributes: {
         class:
-          "prose-admin min-h-64 px-4 py-3 text-sm leading-relaxed text-ink outline-none [&_h2]:mt-5 [&_h2]:text-lg [&_h2]:font-medium [&_h3]:mt-4 [&_h3]:font-medium [&_p]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:border-l-2 [&_blockquote]:border-walnut [&_blockquote]:pl-3 [&_blockquote]:italic [&_a]:text-walnut [&_a]:underline [&_img]:my-3 [&_img]:max-h-80 [&_img]:rounded [&_iframe]:my-3 [&_iframe]:aspect-video [&_iframe]:h-auto [&_iframe]:w-full [&_.is-editor-empty:first-child::before]:pointer-events-none [&_.is-editor-empty:first-child::before]:float-left [&_.is-editor-empty:first-child::before]:h-0 [&_.is-editor-empty:first-child::before]:text-ink-muted/60 [&_.is-editor-empty:first-child::before]:content-[attr(data-placeholder)]",
+          "prose-admin min-h-64 px-4 py-3 text-sm leading-relaxed text-ink outline-none [&_h2]:mt-5 [&_h2]:text-lg [&_h2]:font-medium [&_h3]:mt-4 [&_h3]:font-medium [&_p]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:border-l-2 [&_blockquote]:border-walnut [&_blockquote]:pl-3 [&_blockquote]:italic [&_a]:text-walnut-ink [&_a]:underline [&_img]:my-3 [&_img]:max-h-80 [&_img]:rounded [&_iframe]:my-3 [&_iframe]:aspect-video [&_iframe]:h-auto [&_iframe]:w-full [&_.is-editor-empty:first-child::before]:pointer-events-none [&_.is-editor-empty:first-child::before]:float-left [&_.is-editor-empty:first-child::before]:h-0 [&_.is-editor-empty:first-child::before]:text-ink-muted/60 [&_.is-editor-empty:first-child::before]:content-[attr(data-placeholder)]",
       },
     },
     onUpdate: ({ editor }) => onChange(editor.getJSON()),

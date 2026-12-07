@@ -7,6 +7,7 @@ import { LeadForm } from "@/components/forms/lead-form";
 import type { EstimateLevel } from "@/lib/site-settings";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 
 const HOUSE_TYPES = [
   { key: "Căn hộ chung cư", icon: Building2 },
@@ -78,7 +79,7 @@ export function Estimator({
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 {HOUSE_TYPES.map(({ key, icon: Icon }) => (
                   <button key={key} type="button" aria-pressed={house === key} onClick={() => setHouse(key)} className={choice(house === key)}>
-                    <Icon className="size-6 text-walnut" strokeWidth={1.25} aria-hidden />
+                    <Icon className="size-6 text-walnut-ink" strokeWidth={1.25} aria-hidden />
                     {key}
                     {house === key && <Check className="ml-auto size-4" aria-hidden />}
                   </button>
@@ -181,7 +182,10 @@ export function Estimator({
             <button
               type="button"
               disabled={!canNext}
-              onClick={() => setStep(step + 1)}
+              onClick={() => {
+                if (step === 3) track("use_estimator", { house: house ?? "", area: areaNum, level: level ?? "" });
+                setStep(step + 1);
+              }}
               className="inline-flex h-12 items-center gap-2 rounded-xs bg-charcoal px-6 font-heading text-xs tracking-brand-tight text-cream uppercase disabled:opacity-40"
             >
               {step === 3 ? "Xem kết quả" : "Tiếp tục"} <ArrowRight className="size-4" aria-hidden />

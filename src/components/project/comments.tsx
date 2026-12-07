@@ -13,7 +13,7 @@ const input =
 function Stars({ value, onChange }: { value: number; onChange?: (v: number) => void }) {
   if (!onChange)
     return (
-      <span className="inline-flex gap-0.5 text-walnut" aria-label={`${value} trên 5 sao`} role="img">
+      <span className="inline-flex gap-0.5 text-walnut-ink" aria-label={`${value} trên 5 sao`} role="img">
         {[1, 2, 3, 4, 5].map((n) => (
           <Star key={n} className={cn("size-3.5", n <= value ? "fill-current" : "opacity-30")} strokeWidth={1} aria-hidden />
         ))}
@@ -29,7 +29,7 @@ function Stars({ value, onChange }: { value: number; onChange?: (v: number) => v
           aria-checked={value === n}
           aria-label={`${n} sao`}
           onClick={() => onChange(value === n ? 0 : n)}
-          className="text-walnut"
+          className="text-walnut-ink"
         >
           <Star className={cn("size-6", n <= value ? "fill-current" : "opacity-30")} strokeWidth={1} />
         </button>
@@ -131,7 +131,7 @@ function CommentItem({ c }: { c: PublicComment }) {
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
         <span className="font-medium text-ink">{c.author_name}</span>
         {c.is_admin_reply && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-walnut/12 px-2 py-0.5 text-xs text-walnut">
+          <span className="inline-flex items-center gap-1 rounded-full bg-walnut/12 px-2 py-0.5 text-xs text-walnut-ink">
             <BadgeCheck className="size-3.5" aria-hidden /> Kiến trúc sư
           </span>
         )}

@@ -79,7 +79,7 @@ function KanbanCard({ lead }: { lead: AdminLead }) {
         {lead.message && <p className="mt-1 line-clamp-2 text-xs text-ink-muted">{lead.message}</p>}
         <p className="mt-2 text-[0.6875rem] text-ink-muted">{timeAgo(lead.created_at)}</p>
       </div>
-      <Link href={`/admin/khach-hang/${lead.id}`} className="mt-1 inline-block text-xs text-walnut hover:underline">
+      <Link href={`/admin/khach-hang/${lead.id}`} className="mt-1 inline-block text-xs text-walnut-ink hover:underline">
         Chi tiết
       </Link>
     </li>

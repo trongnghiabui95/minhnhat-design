@@ -3,6 +3,8 @@ import { Be_Vietnam_Pro, Montserrat } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { allowIndexing, siteUrl, supabaseUrl } from "@/lib/env";
+import { GoogleAnalytics } from "@/components/analytics/google-analytics";
+import { SentryClient } from "@/components/analytics/sentry-client";
 import "./globals.css";
 
 // next/font tự tải và self-host font lúc build (không gọi Google khi chạy).
@@ -31,6 +33,7 @@ export const metadata: Metadata = {
   applicationName: "MINHAT Design",
   // Chưa ra mắt: không cho máy tìm kiếm lập chỉ mục (xem NEXT_PUBLIC_ALLOW_INDEXING)
   robots: allowIndexing ? undefined : { index: false, follow: false },
+  verification: process.env.NEXT_PUBLIC_GSC_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION } : undefined,
   openGraph: {
     type: "website",
     locale: "vi_VN",
@@ -57,6 +60,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <NextIntlClientProvider>
           {children}
         </NextIntlClientProvider>
+        <GoogleAnalytics />
+        <SentryClient />
       </body>
     </html>
   );

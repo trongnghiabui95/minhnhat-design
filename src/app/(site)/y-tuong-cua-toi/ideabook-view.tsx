@@ -16,7 +16,7 @@ export function IdeabookView({ hotline, hotlineTel }: { hotline: string; hotline
   if (!items.length) {
     return (
       <div className="mt-14 flex flex-col items-center border border-dashed border-line py-20 text-center">
-        <Heart className="size-10 text-walnut" strokeWidth={1} aria-hidden />
+        <Heart className="size-10 text-walnut-ink" strokeWidth={1} aria-hidden />
         <p className="mt-5 text-ink">Bạn chưa lưu ý tưởng nào.</p>
         <Link href="/du-an" className="mt-6 inline-flex h-11 items-center rounded-xs bg-charcoal px-6 font-heading text-xs tracking-brand-tight text-cream uppercase">
           Khám phá dự án

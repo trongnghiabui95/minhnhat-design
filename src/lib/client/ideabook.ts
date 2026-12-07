@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { useLocalStore } from "@/lib/client/local-store";
 import { changeLikeAction, changeSaveAction } from "@/app/actions/engagement";
+import { track } from "@/lib/analytics";
 
 export interface IdeaItem {
   type: "project" | "image";
@@ -33,6 +34,7 @@ export function useIdeabook() {
         exists ? prev.filter((i) => !(i.type === item.type && i.id === item.id)) : [{ ...item, savedAt: Date.now() }, ...prev].slice(0, 200),
       );
       if (item.type === "project" && item.projectId) changeSaveAction(item.projectId, exists ? -1 : 1);
+      if (!exists) track("save_idea", { item_type: item.type, project_slug: item.slug });
       return !exists;
     },
     [items, setItems],

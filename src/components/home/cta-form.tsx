@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { submitQuickLead } from "@/app/actions/lead";
+import { track } from "@/lib/analytics";
 import { LEAD_NEEDS, quickLeadSchema, type QuickLeadInput } from "@/lib/validation/lead";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +42,7 @@ export function CtaForm({ hotline, hotlineTel }: { hotline: string; hotlineTel: 
         return;
       }
       if (result.ok) {
+        track("submit_lead", { source: "home-cta" });
         setDone(true);
         reset();
         return;

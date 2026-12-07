@@ -41,7 +41,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
     [
       "Dự án quan tâm",
       lead.projects ? (
-        <Link key="p" href={`/du-an/${lead.projects.slug}`} target="_blank" className="text-walnut hover:underline">
+        <Link key="p" href={`/du-an/${lead.projects.slug}`} target="_blank" className="text-walnut-ink hover:underline">
           {lead.projects.title}
         </Link>
       ) : (

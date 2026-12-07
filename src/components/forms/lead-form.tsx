@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useState, useTransition } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { submitLead } from "@/app/actions/lead";
+import { track } from "@/lib/analytics";
 import { Turnstile } from "@/components/forms/turnstile";
 import { BUDGETS, BUILDING_TYPES, LEAD_NEEDS, TIMELINES, type LeadInput } from "@/lib/validation/lead";
 import { cn } from "@/lib/utils";
@@ -55,7 +56,7 @@ export function LeadForm({
   if (done) {
     return (
       <div role="status" className="flex flex-col items-start gap-3 border border-line bg-white p-6">
-        <CheckCircle2 className="size-8 text-walnut" strokeWidth={1} aria-hidden />
+        <CheckCircle2 className="size-8 text-walnut-ink" strokeWidth={1} aria-hidden />
         <p className="font-heading text-xl font-light text-ink">Cảm ơn anh/chị! Yêu cầu đã được gửi.</p>
         <p className="text-ink-muted">
           Kiến trúc sư MINHAT Design sẽ liên hệ trong giờ làm việc. Cần gấp, gọi{" "}
@@ -107,6 +108,7 @@ export function LeadForm({
           try {
             const r = await submitLead(payload);
             if (r.ok) {
+              track("submit_lead", { source });
               setDone(true);
               onSuccess?.();
             } else {

@@ -21,7 +21,7 @@ export function ProcessSteps({ steps }: { steps: ProcessStep[] }) {
               delay={(i % 3) * 0.06}
               className="border-b border-line py-8 sm:px-6 sm:odd:border-r sm:odd:pl-0 lg:border-r lg:px-8 lg:[&:nth-child(3n)]:border-r-0 lg:[&:nth-child(3n)]:pr-0 lg:[&:nth-child(3n+1)]:pl-0"
             >
-              <span className="font-heading text-sm font-light tracking-brand-tight text-walnut">
+              <span className="font-heading text-sm font-light tracking-brand-tight text-walnut-ink">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-4 font-heading text-base font-medium tracking-brand-tight text-ink uppercase">{step.title}</h3>

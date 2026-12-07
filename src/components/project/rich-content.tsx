@@ -23,7 +23,7 @@ function renderText(node: Node, key: number): ReactNode {
       const href = safeHref(m.attrs?.href);
       if (href)
         el = (
-          <a key={key} href={href} target="_blank" rel="noopener noreferrer nofollow" className="text-walnut underline underline-offset-4">
+          <a key={key} href={href} target="_blank" rel="noopener noreferrer nofollow" className="text-walnut-ink underline underline-offset-4">
             {el}
           </a>
         );

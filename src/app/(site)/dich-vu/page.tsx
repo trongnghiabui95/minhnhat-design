@@ -29,7 +29,7 @@ export default async function ServicesPage() {
             <ul className="mt-6 grid gap-2.5 text-sm">
               {s.items.map((it) => (
                 <li key={it} className="flex gap-2.5">
-                  <Check className="mt-0.5 size-4 shrink-0 text-walnut" aria-hidden />
+                  <Check className="mt-0.5 size-4 shrink-0 text-walnut-ink" aria-hidden />
                   {it}
                 </li>
               ))}

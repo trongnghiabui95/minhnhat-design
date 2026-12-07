@@ -55,7 +55,7 @@ export function ProjectCard({
         </div>
         <div className="mt-5">
           {project.styles.length > 0 && (
-            <p className="font-heading text-[0.6875rem] font-medium tracking-brand text-walnut uppercase">
+            <p className="font-heading text-[0.6875rem] font-medium tracking-brand text-walnut-ink uppercase">
               {project.styles.map((s) => s.name).join(" · ")}
             </p>
           )}

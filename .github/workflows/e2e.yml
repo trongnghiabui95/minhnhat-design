@@ -1,0 +1,45 @@
+# Test giao diện 5 luồng chính (Playwright) với website đã deploy.
+# Chạy tay: Actions → E2E → Run workflow (nhập địa chỉ, mặc định là website thật).
+# Secret tuỳ chọn: E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD (tài khoản THỬ vai trò admin).
+name: E2E
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Địa chỉ website cần test"
+        default: "https://minhatdesign.netlify.app"
+        required: true
+      write:
+        description: "Chạy cả test ghi dữ liệu (gửi bình luận, liên hệ – có tiền tố [E2E])"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Playwright
+        run: npx playwright test
+        env:
+          E2E_BASE_URL: ${{ inputs.base_url }}
+          E2E_WRITE: ${{ inputs.write && '1' || '' }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

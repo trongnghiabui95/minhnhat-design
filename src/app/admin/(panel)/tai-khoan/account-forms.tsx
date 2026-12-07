@@ -144,7 +144,7 @@ export function MfaCard() {
   return (
     <section className={card}>
       <h2 className="flex items-center gap-2 font-medium text-ink">
-        <ShieldCheck className="size-5 text-walnut" strokeWidth={1.5} aria-hidden />
+        <ShieldCheck className="size-5 text-walnut-ink" strokeWidth={1.5} aria-hidden />
         Xác thực 2 lớp (khuyến nghị cho admin)
       </h2>
       <p className="mt-1 text-sm text-ink-muted">
