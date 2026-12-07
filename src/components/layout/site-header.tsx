@@ -29,7 +29,7 @@ export async function SiteHeader() {
           <IdeabookLink />
           <Link
             href={ctaHref}
-            className="hidden h-10 items-center rounded-xs border border-silver/60 px-5 font-heading text-xs font-medium tracking-brand-tight text-cream uppercase transition-colors hover:border-cream hover:bg-cream hover:text-charcoal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-silver sm:inline-flex"
+            className="hidden h-10 items-center whitespace-nowrap rounded-xs border border-silver/60 px-4 xl:px-5 font-heading text-xs font-medium tracking-brand-tight text-cream uppercase transition-colors hover:border-cream hover:bg-cream hover:text-charcoal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-silver sm:inline-flex"
           >
             {t("cta")}
           </Link>
