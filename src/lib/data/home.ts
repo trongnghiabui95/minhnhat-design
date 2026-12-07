@@ -31,6 +31,8 @@ export interface ProjectCard {
   areaM2: number | null;
   cover: ImageRef | null;
   styles: TagRef[];
+  viewCount?: number;
+  likeCount?: number;
 }
 
 export interface StyleCategory {
@@ -174,18 +176,20 @@ function parsePartners(v: unknown): Partner[] {
 // ---------------------------------------------------------------------------
 
 type RawImage = { storage_path: string; alt: string | null; width: number | null; height: number | null };
-type RawProject = {
+export type RawProject = {
   id: string;
   slug: string;
   title: string;
   location: string | null;
   area_m2: number | null;
+  view_count?: number;
+  like_count?: number;
   cover: RawImage | null;
   project_categories: { categories: { name: string; slug: string; type: string } | null }[];
 };
 
-const PROJECT_CARD_SELECT =
-  "id, slug, title, location, area_m2, cover:project_images!projects_cover_image_fk(storage_path, alt, width, height), project_categories(categories(name, slug, type))";
+export const PROJECT_CARD_SELECT =
+  "id, slug, title, location, area_m2, view_count, like_count, cover:project_images!projects_cover_image_fk(storage_path, alt, width, height), project_categories(categories(name, slug, type))";
 
 function toImageRef(img: RawImage | null, fallbackAlt: string): ImageRef | null {
   if (!img) return null;
@@ -200,6 +204,8 @@ export function toProjectCard(p: RawProject): ProjectCard {
     location: p.location,
     areaM2: p.area_m2 === null ? null : Number(p.area_m2),
     cover: toImageRef(p.cover, p.title),
+    viewCount: p.view_count,
+    likeCount: p.like_count,
     styles: p.project_categories
       .map((pc) => pc.categories)
       .filter((c): c is { name: string; slug: string; type: string } => !!c && c.type === "style")

@@ -37,7 +37,7 @@ end $$;
 -- anon gửi bình luận (pending) và lead (consent = true): được
 insert into public.comments (project_id, author_name, author_email, content, rating)
   values ('1d13ffba-8778-5050-ab96-f7a69eb7a8b4', 'Khách', 'k@x.vn', 'Đẹp quá', 5);
-insert into public.leads (full_name, phone, consent, source) values ('Khách A', '0901234567', true, 'test');
+insert into public.leads (id, full_name, phone, consent, source) values (gen_random_uuid(), 'Khách A', '0901234567', true, 'test');
 -- trả lời một bình luận đã duyệt: được
 insert into public.comments (project_id, parent_id, author_name, content)
   select project_id, id, 'Khách B', 'Trả lời' from public.comments where author_name = 'Thu Hà';
@@ -178,6 +178,36 @@ do $$ begin
   assert (select bytes from public.storage_usage() where bucket_id = 'project-images') = 1500, 'tính đúng dung lượng';
   assert (select count(*) from public.orphan_storage_objects()) = 1, 'chỉ 1 file mồ côi';
   assert (select name from public.orphan_storage_objects()) = 'projects/x/mo-coi-480.webp', 'đúng file mồ côi';
+end $$;
+reset role;
+
+-- Tìm kiếm & lọc (chạy với quyền khách)
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ begin
+  assert (select count(*) from public.search_projects(p_q => 'nha pho')) = 2, 'tìm "nha pho" không dấu ra 2 nhà phố';
+  assert (select count(*) from public.search_projects(p_q => 'Japandi thu duc')) = 1, 'nhiều từ: mọi từ phải khớp';
+  assert (select count(*) from public.search_projects(p_q => 'go soi')) >= 1, 'tìm theo vật liệu "gỗ sồi"';
+  assert (select count(*) from public.search_projects(p_styles => array['japandi','indochine'])) = 2, 'lọc nhiều phong cách';
+  assert (select count(*) from public.search_projects(p_space => 'phong-tam')) = 3, 'lọc không gian';
+  assert (select count(*) from public.search_projects(p_building => 'biet-thu')) = 2, 'lọc loại công trình theo chữ';
+  assert (select count(*) from public.search_projects(p_area_min => 100, p_area_max => 300)) = 2, 'lọc diện tích';
+  assert (select count(*) from public.search_projects(p_budget_max => 500)) = 2, 'lọc ngân sách';
+  assert (select count(*) from public.search_projects(p_year => 2024)) = 2, 'lọc năm';
+  assert (select count(*) from public.search_projects()) = 6, 'khách không thấy dự án nháp/hẹn giờ qua hàm tìm';
+  begin
+    perform public.rate_limit_take('x', 1, '1 minute');
+    raise exception 'LẼ RA PHẢI BỊ CHẶN: anon gọi rate_limit_take';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+set role service_role;
+do $$ begin
+  assert public.rate_limit_take('comment:1.2.3.4', 3, '10 minutes');
+  assert public.rate_limit_take('comment:1.2.3.4', 3, '10 minutes');
+  assert public.rate_limit_take('comment:1.2.3.4', 3, '10 minutes');
+  assert not public.rate_limit_take('comment:1.2.3.4', 3, '10 minutes'), 'lần thứ 4 trong 10 phút bị chặn';
 end $$;
 reset role;
 

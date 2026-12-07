@@ -185,3 +185,32 @@
       transform 0.7s var(--ease-brand);
   }
 }
+
+/* Nội dung bài viết dự án / blog (components/project/rich-content.tsx) */
+.prose-minhat {
+  @apply text-[1.0625rem] leading-[1.8] text-ink;
+}
+.prose-minhat > * + * {
+  margin-top: 1.25em;
+}
+.prose-minhat h2 {
+  @apply mt-14 font-heading text-h2 font-light text-ink;
+}
+.prose-minhat h3 {
+  @apply mt-10 font-heading text-h3 font-normal text-ink;
+}
+.prose-minhat ul {
+  @apply list-disc pl-6 marker:text-walnut;
+}
+.prose-minhat ol {
+  @apply list-decimal pl-6 marker:text-walnut;
+}
+.prose-minhat li + li {
+  margin-top: 0.4em;
+}
+.prose-minhat blockquote {
+  @apply my-10 border-l border-walnut pl-6 font-heading text-h3 font-light text-charcoal italic;
+}
+.prose-minhat hr {
+  @apply my-12 border-line;
+}

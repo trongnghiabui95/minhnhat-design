@@ -72,6 +72,7 @@ function defaults(p?: Project, categoryIds: string[] = []): ProjectInput {
     area_m2: p?.area_m2 ?? null,
     year: p?.year ?? new Date().getFullYear(),
     budget_range: p?.budget_range ?? "",
+    budget_million: p?.budget_million ?? null,
     building_type: p?.building_type ?? "",
     architect: p?.architect ?? "",
     category_ids: categoryIds,
@@ -407,6 +408,14 @@ export function ProjectForm({
           </FormField>
           <FormField id="budget_range" label="Ngân sách tham khảo" error={errors.budget_range?.message}>
             <input id="budget_range" {...register("budget_range")} placeholder="350 – 500 triệu" className={inputClass} />
+          </FormField>
+          <FormField
+            id="budget_million"
+            label="Ngân sách tối đa (triệu đồng)"
+            error={errors.budget_million?.message}
+            hint="Dùng cho bộ lọc ngân sách trên web. Vd. 500 = 500 triệu, 1800 = 1,8 tỷ."
+          >
+            <input id="budget_million" type="number" inputMode="numeric" {...register("budget_million")} className={inputClass} />
           </FormField>
           <FormField id="building_type" label="Loại công trình" error={errors.building_type?.message}>
             <input

@@ -39,6 +39,7 @@ export const projectSchema = z.object({
   area_m2: optionalNumber(1, 100000, "Diện tích không hợp lệ"),
   year: optionalNumber(1990, 2100, "Năm không hợp lệ"),
   budget_range: optionalText(100),
+  budget_million: optionalNumber(0, 1_000_000, "Ngân sách không hợp lệ"),
   building_type: optionalText(100),
   architect: optionalText(100),
   category_ids: z.array(z.uuid()).max(30).default([]),
