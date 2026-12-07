@@ -29,10 +29,13 @@ export function imageUrl(src: string, width: number, quality?: number): string {
   if (/^https?:\/\//.test(src)) {
     const url = new URL(src);
     if (url.hostname === "images.unsplash.com") {
+      // Giữ tỉ lệ khung đã cắt (w/h gốc) khi đổi cỡ
+      const w0 = Number(url.searchParams.get("w"));
+      const h0 = Number(url.searchParams.get("h"));
       url.searchParams.set("w", String(w));
+      if (w0 > 0 && h0 > 0) url.searchParams.set("h", String(Math.round((w * h0) / w0)));
       url.searchParams.set("q", String(quality ?? 75));
       url.searchParams.set("fm", "webp");
-      url.searchParams.delete("h");
     }
     return url.toString();
   }
