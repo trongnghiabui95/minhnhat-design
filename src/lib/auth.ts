@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile, UserRole } from "@/types/database";
@@ -75,12 +76,36 @@ export type ActionResult<T = undefined> =
 /** Bọc server action: bắt AuthError và lỗi bất ngờ thành thông báo tiếng Việt. */
 export async function runAction<T>(fn: () => Promise<ActionResult<T>>): Promise<ActionResult<T>> {
   try {
-    return await fn();
+    const result = await fn();
+    if (result.ok) after(drainSyncQueue);
+    return result;
   } catch (error) {
     if (error instanceof AuthError) return { ok: false, message: error.message };
     // redirect()/notFound() của Next.js phải được ném tiếp
     if (error && typeof error === "object" && "digest" in error) throw error;
     console.error("[admin action]", error);
     return { ok: false, message: "Có lỗi xảy ra, vui lòng thử lại." };
+  }
+}
+
+/**
+ * Sau mỗi thao tác admin thành công: chép ngay việc đồng bộ Drive đang chờ (trigger DB đã xếp hàng),
+ * chạy trong cùng lượt gọi hàm nên không tốn thêm lượt Netlify. Lịch hằng giờ chỉ còn để dọn sót.
+ */
+async function drainSyncQueue() {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY || !process.env.GOOGLE_CLIENT_ID) return;
+  try {
+    const { createAdminClient } = await import("@/lib/supabase/admin");
+    const { count } = await createAdminClient()
+      .from("sync_jobs")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending")
+      .neq("type", "notify.lead")
+      .lte("run_after", new Date().toISOString());
+    if (!count) return;
+    const { processSyncQueue } = await import("@/lib/sync/runner");
+    await processSyncQueue(10, 15_000);
+  } catch (e) {
+    console.error("[sync] chạy hàng đợi sau thao tác admin", e);
   }
 }
