@@ -291,7 +291,9 @@ MINHAT Design - Du lieu website/
 │   ├── tab "Hinh anh": id, du an, ten file, loai (gallery/truoc/sau/mat bang), chu thich, thu tu, link file tren Drive
 │   ├── tab "Khach lien he": thoi gian, ho ten, so dien thoai, email, nhu cau, dien tich, ngan sach, du an quan tam, trang thai, ghi chu
 │   ├── tab "Binh luan": thoi gian, du an, ten, noi dung, so sao, trang thai
-│   └── tab "Danh muc"
+│   ├── tab "Danh muc": loai (phong cach/khong gian/cong trinh), ten, slug, thu tu, mo ta
+│   ├── tab "Cai dat": ten muc, gia tri (hotline, Zalo, Facebook, dia chi, email, so lieu uy tin, don gia uoc tinh...)
+│   └── tab "Nguoi dung": ho ten, email, vai tro, trang thai, ngay tao — TUYỆT ĐỐI KHÔNG ghi mật khẩu hay token
 ├── images/
 │   └── <slug-du-an>/   (ảnh GỐC chưa nén, đặt tên 01-phong-khach.jpg, 02-bep.jpg... theo thứ tự)
 └── Sao-luu/
@@ -307,6 +309,8 @@ KHI NÀO ĐỒNG BỘ
 - Admin lưu/đăng/sửa/lưu trữ dự án → cập nhật dòng theo id trong tab "Du an" (upsert, không tạo trùng).
 - Admin tải ảnh lên → song song với Supabase Storage, chép ảnh GỐC vào images/<slug-du-an>/; xoá ảnh trên web → chuyển file trên Drive vào thùng rác Drive (không xoá vĩnh viễn).
 - Có khách đăng ký tư vấn hoặc bình luận mới → thêm dòng vào tab tương ứng.
+- Admin thêm/sửa/xoá danh mục, đổi cài đặt, mời/đổi vai trò/khoá người dùng → cập nhật tab "Danh muc" / "Cai dat" / "Nguoi dung".
+- Đổi trạng thái hay ghi chú khách, duyệt bình luận → cập nhật đúng dòng đó (không thêm dòng mới).
 - Đổi slug dự án → đổi tên thư mục ảnh tương ứng.
 - Chạy bất đồng bộ bằng hàng đợi (bảng sync_jobs + Netlify Scheduled Functions hoặc Supabase Edge Function + pg_cron mỗi phút, trong hạn mức miễn phí). Thao tác của admin và khách KHÔNG được chờ Google. Lỗi → thử lại tối đa 5 lần (chờ tăng dần), rồi đánh dấu thất bại.
 
@@ -315,7 +319,7 @@ TRANG ADMIN /admin/dong-bo
 - Nút: "Mở thư mục trên Drive", "Đồng bộ lại toàn bộ" (dựng lại Sheet và chép đủ ảnh còn thiếu), "Xuất Excel ngay", "Ngắt kết nối".
 
 QUY TẮC
-- Một chiều: sửa trong Google Sheet KHÔNG làm thay đổi website. Ghi dòng cảnh báo này ở hàng đầu mỗi tab.
+- Một chiều: MỌI chỉnh sửa làm trên web (trang admin); Google Sheet/Excel tự cập nhật theo. Sửa trong Sheet KHÔNG làm thay đổi website và sẽ bị ghi đè ở lần đồng bộ sau. Ghi dòng cảnh báo này ở hàng đầu mỗi tab và khoá chỉnh sửa các tab (protected range, chỉ tài khoản đồng bộ được ghi).
 - Không chia sẻ công khai file hay thư mục trên Drive.
 - Dữ liệu khách hàng (số điện thoại, email) chỉ nằm trong Drive của chủ, không gửi đi nơi khác.
 
